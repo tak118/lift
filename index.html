@@ -90,7 +90,7 @@ nav svg{display:block;margin:0 auto 3px;width:25px;height:25px}
 .x{width:48px;height:40px;border-radius:10px;background:#1c2127;font-size:20px}
 .li{display:block;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}
 .st{display:flex;gap:6px;font-size:15px;margin:2px 0}.st .W{color:var(--w)}.st .D{color:var(--d)}.st .F{color:var(--f)}
-.kpi{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:6px 0 8px}
+.kpi{display:grid;grid-template-columns:1fr 1.15fr 1fr;color:var(--mute);font-size:15px;margin:6px 0 8px}.kpi span{display:flex;align-items:center;gap:5px;white-space:nowrap}.kpi svg{width:17px;height:17px;flex:none}
 .bars{display:flex;align-items:flex-end;gap:8px;height:150px;position:relative;border-bottom:1px solid var(--line)}
 .bars div{flex:1;background:#8a2be2;border-radius:6px 6px 0 0}.goal{position:absolute;left:0;right:0;border-top:2px solid #8a2be2;opacity:.7}
 .wk{display:flex;gap:8px;font-size:11px;color:var(--mute);margin-top:4px}.wk span{flex:1;text-align:center}
@@ -197,6 +197,9 @@ function render(){
  renderMini();
 }
 const FOLD='<svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="1.5" width="23" height="19" rx="2.5"/><path d="M1.5 7h23"/></svg>';
+const IC={clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5V12l3.5 2.5" stroke="var(--bg2,#2c333c)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ wt:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="3.2"/><path d="M6.2 10.5h11.6c.7 0 1.3.5 1.5 1.2l2.2 8.2c.2.8-.4 1.6-1.2 1.6H3.7c-.8 0-1.4-.8-1.2-1.6l2.2-8.2c.2-.7.8-1.2 1.5-1.2z"/></svg>',
+ tr:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2.5h10v1.5h3.5c.6 0 1 .4 1 1v1.5c0 2.6-2 4.7-4.7 5-1 1.6-2.4 2.6-3.8 2.9V17h2.5c.8 0 1.5.7 1.5 1.5V20H7v-1.5C7 17.7 7.7 17 8.5 17H11v-2.6c-1.4-.3-2.8-1.3-3.8-2.9-2.7-.3-4.7-2.4-4.7-5V5c0-.6.4-1 1-1H7zM4.5 6v.5c0 1.4 1 2.6 2.3 2.9-.2-.9-.3-1.8-.3-2.7V6zm15 0h-2v.7c0 .9-.1 1.8-.3 2.7 1.3-.3 2.3-1.5 2.3-2.9z"/><rect x="6" y="20.5" width="12" height="2" rx="1"/></svg>'};
 const CAL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b94a1" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/><path d="M7 12.5h1M11.5 12.5h1M16 12.5h1M7 16h1M11.5 16h1M16 16h1" stroke-width="2" stroke-linecap="round"/></svg>';
 const CLK2='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b94a1" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>';
 const CLK='<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8b94a1"/><path d="M12 6.5V12" stroke="#272d35" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -215,7 +218,7 @@ function histView(){
  let out='<h1>History</h1>',mon='';
  H.slice(0,150).forEach(w=>{const d=new Date(w.start),m=d.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();if(m!==mon){mon=m;out+=`<p class="mute" style="margin:18px 0 8px">${m}</p>`}
   out+=`<div class="card hc" style="cursor:pointer" data-a="hopen" data-id="${esc(w.id)}"><div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">${esc(w.name)}</b><button class="dots" data-a="hmenu" data-id="${esc(w.id)}">•••</button></div><div class="mute">${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div>
-  <div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${w.prs||0} PRs</span></div><div class="st"><b style="flex:1">Exercise</b><b style="width:44%">Best Set</b></div>
+  <div class="kpi"><span>${IC.clk}${fmtDur((w.end-w.start)/1000)}</span><span>${IC.wt}${Math.round(vol(w))} lb</span><span>${IC.tr}${w.prs||0} PRs</span></div><div class="st"><b style="flex:1">Exercise</b><b style="width:44%">Best Set</b></div>
   ${w.ex.map(e=>{const b=best(e),bw=BW.test(e.n);return`<div class="st mute"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cnt(e)} × ${esc(e.n)}</span><span style="width:44%">${b?esc(setTxt(b,bw)):''}</span></div>`}).join('')}</div>`});
  if(H.length>150)out+=`<p class="mute">古い記録 ${H.length-150} 回分は省略しています。</p>`;
  return out;
@@ -319,7 +322,7 @@ async function finish(){
   const hadHist=H.some(w=>w.ex.some(x=>x.n===e.n));if(!hadHist)return;if(e1(b.w,b.r)>pe+.01)prs++;if(Math.max(...e.sets.filter(s=>s.t!=='W').map(s=>s.w||0))>pw)prs++});
  const {mode,shownote,...w}=A;w.end=Date.now();w.prs=prs;H.unshift(w);saveH();const n=H.length;A=null;saveA();timer=null;saveTm();closeEd();
  sheet('Great Job!',`<p style="text-align:center;font-size:40px;margin:0">★</p><p style="text-align:center" class="mute">That's your ${n}th workout!</p>
- <div class="card"><b style="font-size:18px">${esc(w.name)}</b><div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${prs} PRs</span></div>
+ <div class="card"><b style="font-size:18px">${esc(w.name)}</b><div class="kpi"><span>${IC.clk}${fmtDur((w.end-w.start)/1000)}</span><span>${IC.wt}${Math.round(vol(w))} lb</span><span>${IC.tr}${prs} PRs</span></div>
  ${w.ex.map(e=>{const b=best(e);return`<div class="st"><span style="flex:1">${cnt(e)} × ${esc(e.n)}</span><span class="mute">${b?esc(setTxt(b,BW.test(e.n))):''}</span></div>`}).join('')}</div>
  `);
 }
@@ -337,7 +340,7 @@ function timeSheet(){const v=timeSheet.v={st:A.start,en:A.end||A.start};const z=
  '<button data-a="tsave" style="color:var(--blue);font-size:18px;font-weight:600;width:48px">Save</button>');$('#sh').classList.add('pop')}
 function hOpen(w){const d=new Date(w.start);
  sheet(w.name,`<p class="mute">${d.toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'long',month:'short',day:'numeric',year:'numeric'})}</p>
- <div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${w.prs||0} PRs</span></div>
+ <div class="kpi"><span>${IC.clk}${fmtDur((w.end-w.start)/1000)}</span><span>${IC.wt}${Math.round(vol(w))} lb</span><span>${IC.tr}${w.prs||0} PRs</span></div>
  ${w.note?`<p class="note">${esc(w.note)}</p>`:''}
  ${w.ex.map(e=>{const lab=labels(e.sets),bw=BW.test(e.n);return`<div style="margin-top:12px;${e.ss?'border-left:3px solid var(--ss);padding-left:10px':''}"><div class="st"><b style="flex:1">${esc(e.n)}</b><b>1RM</b></div>
  ${e.note?`<div class="note">${esc(e.note)}</div>`:''}${e.sets.map((s,j)=>`<div class="st"><span class="${s.t}" style="width:26px">${lab[j]}</span><span class="${s.t}" style="flex:1">${esc(setTxt(s,bw))}</span><span class="mute">${Math.round(e1(s.w,s.r))||''}</span></div>`).join('')}</div>`}).join('')}
