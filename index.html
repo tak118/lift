@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Lift</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,10 +15,10 @@
    TYPE: system UI. LAYOUT: one column, bottom tabs, sheets. */
 :root{color-scheme:dark;--bg:#272d35;--card:#2c333c;--line:#3d4550;--ink:#f2f4f7;--mute:#8b94a1;--blue:#2f9bff;--green:#2fc96b;--w:#ff9f2e;--d:#a46bff;--f:#ff5c5c;--ss:#2fb3a1}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--ink);background:#14181d;border:0;border-radius:8px;padding:8px;width:100%;font-size:16px}
-h1{font-size:40px;font-weight:800;margin:calc(14px + env(safe-area-inset-top)) 0 18px;letter-spacing:-.5px}h2{font-size:34px;font-weight:800;margin:0;letter-spacing:-.3px}.mute{color:var(--mute)}.pad{padding:12px 16px}
+h1{font-size:34px;font-weight:800;margin:calc(44px + env(safe-area-inset-top)) 0 14px;letter-spacing:-.3px;line-height:1.15}h2{font-size:34px;font-weight:800;margin:0;letter-spacing:-.3px}.mute{color:var(--mute)}.pad{padding:12px 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #lgn{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px}#lgn .lgb{background:#1c2128;border-radius:16px;padding:22px;max-width:360px;width:100%}#lgn b{font-size:22px}#lgn p{color:#9aa4ae;font-size:15px;margin:10px 0 18px}
 </style>
@@ -28,17 +28,17 @@ h1{font-size:40px;font-weight:800;margin:calc(14px + env(safe-area-inset-top)) 0
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .btn{display:block;width:100%;min-height:44px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;padding:10px}
 .btn.g{background:var(--green)}.btn.k{background:#14181d}.btn.r{background:#3a2a30;color:var(--f)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.tcard{position:relative;background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:22px 16px 18px;text-align:left;min-height:214px;display:flex;flex-direction:column;cursor:pointer}
-.tcard b{display:block;font-size:22px;font-weight:700;margin:0 56px 12px 0;line-height:1.2}.tcard .ex2{color:var(--mute);font-size:17px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.tcard .ago{color:var(--mute);font-style:italic;font-size:17px;margin-top:12px;display:flex;align-items:center;gap:6px}
-.dots{min-width:48px;height:34px;border-radius:10px;background:#24405e;color:var(--blue);font-weight:900;letter-spacing:1px}.tcard .dots{position:absolute;top:16px;right:16px;min-width:52px;height:36px}
-.thead{display:flex;align-items:center;gap:6px;margin:26px 0 6px}.thead h2{flex:1;font-size:30px;white-space:nowrap}.pill{height:32px;border-radius:9px;background:#24405e;color:var(--blue);font-weight:600;padding:0 10px;font-size:16px;white-space:nowrap}.thead .dots{min-width:42px;height:32px}
-.fold{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:19px;font-weight:700;line-height:1.2}.fold span{flex:1}.fold svg{flex:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.tgrid{gap:17px}
+.tcard{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:17px 15px 13px;text-align:left;min-height:143px;display:flex;flex-direction:column;cursor:pointer}
+.tcard b{display:block;font-size:18px;font-weight:600;margin:0 40px 6px 0;line-height:1.2}.tcard .ex2{color:var(--mute);font-size:14px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.tcard .ago{color:var(--mute);font-style:italic;font-size:15px;margin-top:8px;display:flex;align-items:center;gap:5px}
+.dots{min-width:32px;height:24px;border-radius:7px;background:#24405e;color:var(--blue);font-weight:900;font-size:11px;letter-spacing:1px;padding:0 4px}.tcard .dots{position:absolute;top:14px;right:15px;min-width:31px;height:23px}
+.thead{display:flex;align-items:center;gap:6px;margin:30px 0 4px}.thead h2{flex:1;font-size:27px;white-space:nowrap}.pill{height:24px;border-radius:7px;background:#24405e;color:var(--blue);font-weight:500;padding:0 8px;font-size:17px;white-space:nowrap;display:inline-flex;align-items:center}.thead .dots{min-width:32px;height:24px}
+.fold{display:flex;align-items:center;gap:9px;margin:30px 0 14px;font-size:17px;font-weight:700;line-height:1.2}.fold span{flex:1}.fold svg{flex:none}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#181c21;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;padding:8px 0 6px;font-size:12px;color:#8b94a1}nav button.on{color:#fff}
-nav svg{display:block;margin:0 auto 2px;width:28px;height:28px}
-.mini{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));background:#2b323b;border-top:1px solid var(--line);text-align:center;padding:8px;z-index:5}
+nav button{flex:1;padding:7px 0 4px;font-size:10.5px;font-weight:500;color:#8b94a1}nav button.on{color:#fff}
+nav svg{display:block;margin:0 auto 3px;width:25px;height:25px}
+.mini{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));background:#2b323b;border-top:1px solid var(--line);text-align:center;padding:8px;z-index:5}
 </style>
 <main id="view" class="pad"></main>
 <div id="mini" class="mini" hidden></div>
@@ -53,18 +53,22 @@ nav svg{display:block;margin:0 auto 2px;width:28px;height:28px}
 .top{position:sticky;top:0;z-index:2;background:#232930;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .top .t{flex:1;text-align:center;color:var(--mute)}
 .ex{margin:18px 0 0;padding:0 14px}.ex.ss{border-left:3px solid var(--ss);padding-left:11px}
-.exh{display:flex;align-items:center;gap:8px}.exh h3{flex:1;margin:0;color:var(--blue);font-size:19px}
-.sq{min-width:44px;height:36px;border-radius:9px;background:#24405e;color:var(--blue);font-weight:700}
+.exh{display:flex;align-items:center;gap:8px}.exh h3{flex:1;margin:0;color:var(--blue);font-size:17px;font-weight:600}
+.sq{min-width:32px;height:24px;border-radius:7px;background:#24405e;color:var(--blue);font-weight:900;font-size:11px;letter-spacing:1px}
+.nmrow{display:flex;align-items:center;gap:8px;margin-top:6px}.nm{flex:0 1 auto;width:auto;max-width:75%;field-sizing:content;font-size:24px;font-weight:800;background:none!important;padding:2px 0}
+.mrow{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:17px;padding:5px 0;width:100%;text-align:left}
+.tsh .tr{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;font-size:17px;font-weight:600}.tsh .tr span{position:relative;color:var(--blue);font-weight:500}.tsh .tr .du{color:var(--mute)}
+.tsh input[type=datetime-local]{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0}
 .sticky{background:#5b5433;color:#ffd84a;margin:8px -14px 0;padding:10px 14px}
 .note{color:var(--mute);font-size:14px;margin-top:6px}
 .row{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:6px}
 .row.h{color:var(--ink);font-weight:600;font-size:15px}.row.h span:nth-child(n+3){text-align:center}
 .sw{position:relative;margin-top:6px;border-radius:8px;overflow:hidden}.sw.drag,.sw.del{background:var(--f)}.sw.drag::after,.sw.del::after{content:"Delete";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700}
 .sw>*{position:relative;z-index:1;background:var(--bg);transition:transform .2s}.sw>.row{margin-top:0}.sw.sr{margin-top:0}.sw.drag>*{transition:none}
-.lab{height:36px;border-radius:8px;background:#14181d;font-weight:700}.lab.W{color:var(--w)}.lab.D{color:var(--d)}.lab.F{color:var(--f)}
+.lab{height:30px;border-radius:8px;background:#14181d;font-weight:700}.lab.W{color:var(--w)}.lab.D{color:var(--d)}.lab.F{color:var(--f)}
 .prev{color:var(--mute);font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row input{text-align:center;padding:8px 2px;font-weight:600}
-.ck{height:36px;border-radius:8px;background:#14181d;font-size:18px}.done .ck{background:var(--green);color:#fff}
+.ck{height:30px;border-radius:8px;background:#14181d;font-size:18px}.done .ck{background:var(--green);color:#fff}
 .rest{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--blue);font-weight:600;font-size:15px}
 .rest::before,.rest::after{content:"";flex:1;height:3px;background:#24405e;border-radius:2px}
 .restbar{position:relative;height:34px;border-radius:9px;background:#24405e;margin:6px 0;overflow:hidden;display:block;width:100%}
@@ -80,6 +84,7 @@ nav svg{display:block;margin:0 auto 2px;width:28px;height:28px}
 
 <style>
 #sh{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sh.pop{align-items:flex-start;padding:calc(110px + env(safe-area-inset-top)) 14px 0;background:#0008}#sh.pop>div{border-radius:18px;padding-bottom:10px}
 #sh>div{background:#2c333c;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .shh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.shh b{flex:1;text-align:center;font-size:18px}
 .x{width:48px;height:40px;border-radius:10px;background:#1c2127;font-size:20px}
@@ -168,8 +173,8 @@ const allNames=()=>{const s=new Set();T.forEach(t=>t.ex.forEach(e=>s.add(e.n)));
 
 /* ---- UI basics ---- */
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>el.hidden=true,2200)}
-function sheet(title,html,onRender,right){$('#shb').innerHTML=`<div class="shh"><button class="x" data-a="shx">✕</button><b>${esc(title)}</b>${right||'<span style="width:48px"></span>'}</div>`+html;$('#sh').hidden=false;onRender&&onRender()}
-const closeSheet=()=>{$('#sh').hidden=true;$('#shb').innerHTML=''};
+function sheet(title,html,onRender,right){$('#sh').classList.remove('pop');$('#shb').innerHTML=`<div class="shh"><button class="x" data-a="shx">✕</button><b>${esc(title)}</b>${right||'<span style="width:48px"></span>'}</div>`+html;$('#sh').hidden=false;onRender&&onRender()}
+const closeSheet=()=>{$('#sh').hidden=true;$('#sh').classList.remove('pop');$('#shb').innerHTML=''};
 function ask(title,msg,btns){return new Promise(res=>{sheet(title,`<p class="mute">${esc(msg)}</p>`+btns.map((b,i)=>`<button class="btn ${b[1]||''}" style="margin-top:10px" data-ask="${i}">${esc(b[0])}</button>`).join(''));ask.res=v=>{closeSheet();res(v)}})}
 function input(title,val,ph){return new Promise(res=>{sheet(title,`<input id="inp" inputmode="${/^\d+$/.test(String(val??''))?'numeric':'text'}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"><button class="btn" style="margin-top:12px" data-a="inpok">OK</button>`,()=>$('#inp').focus());input.res=v=>{closeSheet();res(v)}})}
 
@@ -192,24 +197,26 @@ function render(){
  renderMini();
 }
 const FOLD='<svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="1.5" width="23" height="19" rx="2.5"/><path d="M1.5 7h23"/></svg>';
+const CAL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b94a1" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/><path d="M7 12.5h1M11.5 12.5h1M16 12.5h1M7 16h1M11.5 16h1M16 16h1" stroke-width="2" stroke-linecap="round"/></svg>';
+const CLK2='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b94a1" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>';
 const CLK='<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8b94a1"/><path d="M12 6.5V12" stroke="#272d35" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const exList=t=>{const n=t.ex.map(e=>e.n);return n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n.join('')};
 function startView(){
- let h=`<h1>Start Workout</h1><div style="font-size:22px;font-weight:700;margin:0 0 12px">Quick Start</div><button class="btn" style="font-size:19px;min-height:52px" data-a="empty">Start an Empty Workout</button>
- <div class="thead"><h2>Templates</h2><button class="pill" data-a="tnew">＋ Template</button><button class="pill" data-a="fnew" aria-label="New folder">${FOLD.replace('width="26"','width="22"')}</button><button class="dots" data-a="tall">•••</button></div>`;
+ let h=`<h1>Start Workout</h1><div style="font-size:18px;font-weight:700;margin:0 0 10px">Quick Start</div><button class="btn" style="font-size:17px;min-height:34px;padding:6px;border-radius:10px" data-a="empty">Start an Empty Workout</button>
+ <div class="thead"><h2>Templates</h2><button class="pill" data-a="tnew">＋ Template</button><button class="pill" data-a="fnew" aria-label="New folder">${FOLD.replace('width="26" height="22"','width="17" height="15"')}</button><button class="dots" data-a="tall">•••</button></div>`;
  F.forEach((f,fi)=>{const list=T.map((t,k)=>({t,k})).filter(x=>x.t.folder===f.name);
-  h+=`<div class="fold">${FOLD}<span>${esc(f.name)} (${list.length})</span><button class="dots" data-a="fmenu" data-f="${fi}">•••</button></div>`;
+  h+=`<div class="fold">${FOLD.replace('width="26" height="22"','width="15" height="13"')}<span>${esc(f.name)} (${list.length})</span><button class="dots" data-a="fmenu" data-f="${fi}">•••</button></div>`;
   if(f.col)return;
-  h+=list.length?`<div class="grid2">${list.map(({t,k})=>{const l=lastOfT(t);return`<div class="tcard" data-a="tprev" data-id="${esc(t.id)}" data-drag="tpl${fi}" data-idx="${k}" data-label="${esc(t.name)}"><b>${esc(t.name)}</b><button class="dots" data-a="tmenu" data-id="${esc(t.id)}">•••</button><div class="ex2">${esc(exList(t))}</div><div class="ago">${CLK}${l?esc(agoLabel(l)):'Never'}</div></div>`}).join('')}</div>`:`<p class="mute">ルーティンがありません</p>`});
+  h+=list.length?`<div class="grid2 tgrid">${list.map(({t,k})=>{const l=lastOfT(t);return`<div class="tcard" data-a="tprev" data-id="${esc(t.id)}" data-drag="tpl${fi}" data-idx="${k}" data-label="${esc(t.name)}"><b>${esc(t.name)}</b><button class="dots" data-a="tmenu" data-id="${esc(t.id)}">•••</button><div class="ex2">${esc(exList(t))}</div><div class="ago">${CLK}${l?esc(agoLabel(l)):'Never'}</div></div>`}).join('')}</div>`:`<p class="mute">ルーティンがありません</p>`});
  return h;
 }
 function histView(){
  if(!H.length)return`<h1>History</h1><div class="card"><p>まだ記録がありません。</p><p class="mute">Profile の「Strong の記録を取り込む」から CSV を入れると、2024年からの記録が出ます。</p></div>`;
  let out='<h1>History</h1>',mon='';
  H.slice(0,150).forEach(w=>{const d=new Date(w.start),m=d.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();if(m!==mon){mon=m;out+=`<p class="mute" style="margin:18px 0 8px">${m}</p>`}
-  out+=`<button class="card" style="display:block;width:100%;text-align:left" data-a="hopen" data-id="${esc(w.id)}"><b style="font-size:18px">${esc(w.name)}</b><div class="mute">${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div>
-  <div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${w.prs||0} PRs</span></div>
-  ${w.ex.map(e=>{const b=best(e),bw=BW.test(e.n);return`<div class="st"><span style="flex:1">${cnt(e)} × ${esc(e.n)}</span><span class="mute">${b?esc(setTxt(b,bw)):''}</span></div>`}).join('')}</button>`});
+  out+=`<div class="card hc" style="cursor:pointer" data-a="hopen" data-id="${esc(w.id)}"><div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">${esc(w.name)}</b><button class="dots" data-a="hmenu" data-id="${esc(w.id)}">•••</button></div><div class="mute">${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div>
+  <div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${w.prs||0} PRs</span></div><div class="st"><b style="flex:1">Exercise</b><b style="width:44%">Best Set</b></div>
+  ${w.ex.map(e=>{const b=best(e),bw=BW.test(e.n);return`<div class="st mute"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cnt(e)} × ${esc(e.n)}</span><span style="width:44%">${b?esc(setTxt(b,bw)):''}</span></div>`}).join('')}</div>`});
  if(H.length>150)out+=`<p class="mute">古い記録 ${H.length-150} 回分は省略しています。</p>`;
  return out;
 }
@@ -257,9 +264,10 @@ function labels(sets){let n=0;return sets.map(s=>s.t==='N'?String(++n):s.t)}
 function prevFor(name,sets){const p=lastWith(name,A.mode==='edit'?A.id:null);if(!p)return sets.map(()=>'');const cnt={};return sets.map(s=>{const k=cnt[s.t]=(cnt[s.t]||0)+1;let c=0;const m=p.sets.find(q=>q.t===s.t&&++c===k);return m?setTxt(m,BW.test(name))+(s.t!=='N'?` (${s.t})`:''):'—'})}
 function renderEd(){
  const live=A.mode==='live',tpl=A.mode==='tpl';
- const head=`<div class="top"><button class="x" data-a="edmin">${live?'⌄':'✕'}</button><span class="t" id="el">${live?fmtT((Date.now()-A.start)/1000):''}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
- let html=`<div class="pad"><input value="${esc(A.name)}" data-f="name" style="font-size:28px;font-weight:800;background:none;padding:4px 0">
- ${tpl?'':`<div class="mute">${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div><textarea rows="1" data-f="wnote" placeholder="Workout note" style="margin-top:8px">${esc(A.note||'')}</textarea>`}</div>`;
+ const head=`<div class="top"><button class="x" data-a="edmin">${live?'⌄':'✕'}</button><span class="t" id="el">${live?fmtT((Date.now()-A.start)/1000):A.mode==='edit'?'Edit Workout':'Edit Template'}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
+ let html=`<div class="pad"><div class="nmrow"><input value="${esc(A.name)}" data-f="name" class="nm"><button class="sq" data-a="wmenu">•••</button></div>
+ ${A.mode==='edit'?`<button class="mrow" data-a="wtime">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></button><button class="mrow" data-a="wtime">${CLK2}<span>${fmtDur(((A.end||A.start)-A.start)/1000)}</span></button>`:''}
+ ${tpl?'':(A.note||A.shownote)?`<textarea rows="1" data-f="wnote" placeholder="Workout note" style="margin-top:8px">${esc(A.note||'')}</textarea>`:''}</div>`;
  A.ex.forEach((e,i)=>{const bw=BW.test(e.n),lab=labels(e.sets),pv=prevFor(e.n,e.sets);
   html+=`<section class="ex ${e.ss?'ss':''}"><div class="exh"><h3 data-drag="ex" data-idx="${i}" data-label="${esc(e.n)}">${esc(e.n)}</h3><button class="sq" data-a="exmenu" data-i="${i}">•••</button></div>
   ${e.sticky?`<div class="sticky">${esc(e.sticky)}</div>`:''}${e.note?`<div class="note">${esc(e.note)}</div>`:''}
@@ -297,7 +305,7 @@ function renderMini(){const m=$('#mini');if(A&&A.mode==='live'&&!edOpen){m.hidde
 function sig(ex){return ex.map(e=>e.n+'|'+e.sets.map(s=>s.t+s.rest).join(',')+'|'+e.sticky+'|'+(e.ss||'')).join('#')}
 async function finish(){
  if(A.mode==='tpl'){const t=T.find(x=>x.id===A.tid);if(t){t.name=A.name;t.ex=clone(A.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}))}else T.push({id:uid(),name:A.name,folder:T[0]?.folder||'Templates',ex:clone(A.ex)});saveT();A=null;saveA();closeEd();toast('ルーティンを保存しました');return}
- if(A.mode==='edit'){const i=H.findIndex(w=>w.id===A.id);A.ex.forEach(e=>e.sets.forEach(s=>s.done=true));const {mode,...w}=A;if(i>=0)H[i]=w;saveH();A=null;saveA();closeEd();toast('記録を直しました');return}
+ if(A.mode==='edit'){const i=H.findIndex(w=>w.id===A.id);A.ex.forEach(e=>e.sets.forEach(s=>s.done=true));const {mode,shownote,...w}=A;if(i>=0)H[i]=w;saveH();A=null;saveA();closeEd();toast('記録を直しました');return}
  const un=A.ex.some(e=>e.sets.some(s=>!s.done));
  if(un){const c=await ask('Finish Workout?','✓ していないセットがあります。空のセットは消します。',[['Complete Unfinished Sets','g'],['Discard Unfinished Sets','r'],['Cancel','k']]);if(c===2||c===undefined)return;
   A.ex.forEach(e=>{e.sets=e.sets.filter(s=>c===0?(s.w!=null||s.r!=null):s.done);e.sets.forEach(s=>s.done=true)});A.ex=A.ex.filter(e=>e.sets.length)}
@@ -309,7 +317,7 @@ async function finish(){
    if(c===0){if(same)t.ex.forEach((e,i)=>e.sets.forEach((s,j)=>{s.w=A.ex[i].sets[j].w;s.r=A.ex[i].sets[j].r}));else t.ex=clone(A.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}));saveT()}}}
  let prs=0;A.ex.forEach(e=>{const b=best(e);if(!b||!b.w)return;let pe=0,pw=0;H.forEach(w=>w.ex.forEach(x=>{if(x.n!==e.n)return;x.sets.forEach(s=>{if(s.t==='W')return;pe=Math.max(pe,e1(s.w,s.r));pw=Math.max(pw,s.w||0)})}));
   const hadHist=H.some(w=>w.ex.some(x=>x.n===e.n));if(!hadHist)return;if(e1(b.w,b.r)>pe+.01)prs++;if(Math.max(...e.sets.filter(s=>s.t!=='W').map(s=>s.w||0))>pw)prs++});
- const {mode,...w}=A;w.end=Date.now();w.prs=prs;H.unshift(w);saveH();const n=H.length;A=null;saveA();timer=null;saveTm();closeEd();
+ const {mode,shownote,...w}=A;w.end=Date.now();w.prs=prs;H.unshift(w);saveH();const n=H.length;A=null;saveA();timer=null;saveTm();closeEd();
  sheet('Great Job!',`<p style="text-align:center;font-size:40px;margin:0">★</p><p style="text-align:center" class="mute">That's your ${n}th workout!</p>
  <div class="card"><b style="font-size:18px">${esc(w.name)}</b><div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${prs} PRs</span></div>
  ${w.ex.map(e=>{const b=best(e);return`<div class="st"><span style="flex:1">${cnt(e)} × ${esc(e.n)}</span><span class="mute">${b?esc(setTxt(b,BW.test(e.n))):''}</span></div>`}).join('')}</div>
@@ -317,6 +325,16 @@ async function finish(){
 }
 
 /* ---- history detail ---- */
+function timeSheet(){const v=timeSheet.v={st:A.start,en:A.end||A.start};const z=n=>String(n).padStart(2,'0');
+ const loc=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+ const shw=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}, ${d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`};
+ const du=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${z(m)}:${z(x)}`:`${m}:${z(x)}`};
+ const paint=()=>{$('#tdu').textContent=du((v.en-v.st)/1000);$('#tst').textContent=shw(v.st);$('#ten').textContent=shw(v.en)};
+ sheet('Adjust Start/End Time',`<div class="tsh"><div class="tr">Duration<span class="du" id="tdu"></span></div>
+ <div class="tr">Start Time<span><b id="tst" style="font-weight:500"></b><input type="datetime-local" id="ist" value="${loc(v.st)}"></span></div>
+ <div class="tr">End Time<span><b id="ten" style="font-weight:500"></b><input type="datetime-local" id="ien" value="${loc(v.en)}"></span></div></div>`,
+ ()=>{paint();const on=(id,k)=>$(id).addEventListener('change',e=>{if(!e.target.value)return;const t=new Date(e.target.value).getTime();if(!isNaN(t)){v[k]=t;paint()}});on('#ist','st');on('#ien','en')},
+ '<button data-a="tsave" style="color:var(--blue);font-size:18px;font-weight:600;width:48px">Save</button>');$('#sh').classList.add('pop')}
 function hOpen(w){const d=new Date(w.start);
  sheet(w.name,`<p class="mute">${d.toLocaleString('en-US',{hour:'numeric',minute:'2-digit',weekday:'long',month:'short',day:'numeric',year:'numeric'})}</p>
  <div class="kpi"><span>◷ ${fmtDur((w.end-w.start)/1000)}</span><span>⚖ ${Math.round(vol(w))} lb</span><span>🏆 ${w.prs||0} PRs</span></div>
@@ -437,6 +455,12 @@ document.addEventListener('click',async ev=>{
  case'edopen':openEd();break;
  case'edmin':if(A.mode==='live')closeEd();else{A=null;saveA();closeEd()}break;
  case'edfinish':finish();break;
+ case'wmenu':{const opts=[[A.note||A.shownote?'Edit Workout Note':'Add Workout Note']];if(A.mode==='edit')opts.push(['Adjust Start/End Time']);const c=await ask(A.name,'',opts);
+  if(c===0){A.shownote=true;renderEd();setTimeout(()=>{const t=document.querySelector('[data-f="wnote"]');t&&t.focus()},50)}else if(c===1)timeSheet();break}
+ case'wtime':timeSheet();break;
+ case'tsave':{const v=timeSheet.v;if(v.en<=v.st){toast('End Time は Start Time より後にしてください');break}A.start=v.st;A.end=v.en;saveA();closeSheet();renderEd();break}
+ case'hmenu':{const c=await ask(H.find(x=>x.id===id)?.name||'','',[['Edit Workout'],['Save as Template'],['Perform Again'],['Delete','r']]);const act=['hedit','hsave','hagain','hdel'][c];
+  if(act){const f=document.createElement('button');f.dataset.a=act;f.dataset.id=id;f.hidden=true;document.body.appendChild(f);f.click();f.remove()}break}
  case'cancelw':{const c=await ask('Cancel Workout','このワークアウトを記録せずに捨てますか?',[['捨てる','r'],['続ける','k']]);if(c===0){A=null;saveA();timer=null;saveTm();closeEd()}break}
  case'check':{const s=ex.sets[j];s.done=!s.done;if(s.done){if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
    if(s.rest>0&&s.t!=='D'&&A.mode==='live')startTimer(i,j,s.rest)}else if(timer&&timer.i===i&&timer.j===j){timer=null;saveTm()}saveA();renderEd();break}
