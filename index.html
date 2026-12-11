@@ -20,7 +20,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--ink);background:#14181d;border:0;border-radius:8px;padding:8px;width:100%;font-size:16px}
 h1{font-size:34px;font-weight:800;margin:calc(44px + env(safe-area-inset-top)) 0 14px;letter-spacing:-.3px;line-height:1.15}h2{font-size:34px;font-weight:800;margin:0;letter-spacing:-.3px}.mute{color:var(--mute)}.pad{padding:12px 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#lgn{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px}#lgn .lgb{background:#1c2128;border-radius:16px;padding:22px;max-width:360px;width:100%}#lgn b{font-size:22px}#lgn p{color:#9aa4ae;font-size:15px;margin:10px 0 18px}
+#lgn{position:fixed;top:0;left:0;right:0;height:var(--fh);z-index:99;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px}#lgn .lgb{background:#1c2128;border-radius:16px;padding:22px;max-width:360px;width:100%}#lgn b{font-size:22px}#lgn p{color:#9aa4ae;font-size:15px;margin:10px 0 18px}
+:root{--fh:100vh}@supports(height:100lvh){:root{--fh:100lvh}}
 </style>
 </head>
 <body>
@@ -35,10 +36,10 @@ h1{font-size:34px;font-weight:800;margin:calc(44px + env(safe-area-inset-top)) 0
 .dots{min-width:32px;height:24px;border-radius:7px;background:#24405e;color:var(--blue);font-weight:900;font-size:11px;letter-spacing:1px;padding:0 4px}.tcard .dots{position:absolute;top:14px;right:15px;min-width:31px;height:23px}
 .thead{display:flex;align-items:center;gap:6px;margin:30px 0 4px}.thead h2{flex:1;font-size:27px;white-space:nowrap}.pill{height:24px;border-radius:7px;background:#24405e;color:var(--blue);font-weight:500;padding:0 8px;font-size:17px;white-space:nowrap;display:inline-flex;align-items:center}.thead .dots{min-width:32px;height:24px}
 .fold{display:flex;align-items:center;gap:9px;margin:30px 0 14px;font-size:17px;font-weight:700;line-height:1.2}.fold span{flex:1}.fold svg{flex:none}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#181c21;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:auto;top:var(--fh);transform:translateY(-100%);display:flex;background:#181c21;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;padding:7px 0 4px;font-size:10.5px;font-weight:500;color:#8b94a1}nav button.on{color:#fff}
 nav svg{display:block;margin:0 auto 3px;width:25px;height:25px}
-.mini{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));background:#2b323b;border-top:1px solid var(--line);text-align:center;padding:8px;z-index:5}
+.mini{position:fixed;left:0;right:0;bottom:auto;top:calc(var(--fh) - 52px - env(safe-area-inset-bottom));transform:translateY(-100%);background:#2b323b;border-top:1px solid var(--line);text-align:center;padding:8px;z-index:5}
 </style>
 <main id="view" class="pad"></main>
 <div id="mini" class="mini" hidden></div>
@@ -50,7 +51,7 @@ nav svg{display:block;margin:0 auto 3px;width:25px;height:25px}
 
 <style>
 html.edon,html.edon body{overflow:hidden;height:100%}html.edon #view,html.edon nav,html.edon .mini{display:none!important}
-#ed{position:fixed;inset:0;height:100%;overscroll-behavior:contain;background:var(--bg);overflow-y:auto;z-index:10;padding:0 0 calc(160px + env(safe-area-inset-bottom))}
+#ed{position:fixed;top:0;left:0;right:0;bottom:auto;height:var(--fh);overscroll-behavior:contain;background:var(--bg);overflow-y:auto;z-index:10;padding:0 0 calc(160px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:2;background:#232930;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .top .t{flex:1;text-align:center;color:var(--mute)}
 .ex{margin:18px 0 0;padding:0 14px}.ex.ss{border-left:3px solid var(--ss);padding-left:11px}
@@ -76,7 +77,7 @@ html.edon,html.edon body{overflow:hidden;height:100%}html.edon #view,html.edon n
 .restbar i{position:absolute;inset:0 auto 0 0;background:var(--blue)}.restbar span{position:relative;font-weight:700;color:#fff}
 .rin{width:84px;flex:none!important;background:none;color:var(--blue);font-weight:700;font-size:16px;text-align:center;padding:4px 0}.rin:focus{background:#14181d}
 .add{margin-top:8px;background:#14181d;border-radius:9px;min-height:40px;width:100%}
-#tp{position:fixed;left:0;right:0;bottom:0;background:#191d22;border-top:1px solid var(--line);z-index:12;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 130px;gap:10px}
+#tp{position:fixed;left:0;right:0;bottom:auto;top:var(--fh);transform:translateY(-100%);background:#191d22;border-top:1px solid var(--line);z-index:12;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 130px;gap:10px}
 #tp .big{grid-row:span 3;border-radius:50%;aspect-ratio:1;max-width:190px;justify-self:center;background:#2b323b;font-size:22px;font-weight:700}
 #tp .s{min-height:48px;border-radius:12px;background:#2b323b}
 </style>
@@ -84,7 +85,7 @@ html.edon,html.edon body{overflow:hidden;height:100%}html.edon #view,html.edon n
 <div id="tp" hidden></div>
 
 <style>
-#sh{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sh{position:fixed;top:0;left:0;right:0;bottom:auto;height:var(--fh);background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #sh.pop{align-items:flex-start;padding:calc(110px + env(safe-area-inset-top)) 14px 0;background:#0008}#sh.pop>div{border-radius:18px;padding-bottom:10px}
 #sh>div{background:#2c333c;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .shh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.shh b{flex:1;text-align:center;font-size:18px}
