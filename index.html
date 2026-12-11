@@ -49,7 +49,8 @@ nav svg{display:block;margin:0 auto 3px;width:25px;height:25px}
 </nav>
 
 <style>
-#ed{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10;padding:0 0 calc(160px + env(safe-area-inset-bottom))}
+html.edon,html.edon body{overflow:hidden;height:100%}html.edon #view,html.edon nav,html.edon .mini{display:none!important}
+#ed{position:fixed;inset:0;height:100%;overscroll-behavior:contain;background:var(--bg);overflow-y:auto;z-index:10;padding:0 0 calc(160px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:2;background:#232930;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .top .t{flex:1;text-align:center;color:var(--mute)}
 .ex{margin:18px 0 0;padding:0 14px}.ex.ss{border-left:3px solid var(--ss);padding-left:11px}
@@ -261,8 +262,10 @@ async function startFrom(src,name,tid){
 
 /* ---- editor (live workout / edit history / edit template) ---- */
 let edOpen=false;
-function openEd(){edOpen=true;$('#ed').hidden=false;document.body.style.overflow='hidden';renderEd()}
-function closeEd(){edOpen=false;$('#ed').hidden=true;$('#tp').hidden=true;document.body.style.overflow='';render()}
+function openEd(){edOpen=true;$('#ed').hidden=false;document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
+function closeEd(){edOpen=false;$('#ed').hidden=true;$('#tp').hidden=true;document.documentElement.classList.remove('edon');render()}
+/* iOS: keyboard can shift the page under the fixed editor; keep the page pinned */
+const pin=()=>{if(edOpen&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)};document.addEventListener('focusout',()=>setTimeout(pin,60));window.addEventListener('scroll',pin,{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(pin,60));
 function labels(sets){let n=0;return sets.map(s=>s.t==='N'?String(++n):s.t)}
 function prevFor(name,sets){const p=lastWith(name,A.mode==='edit'?A.id:null);if(!p)return sets.map(()=>'');const cnt={};return sets.map(s=>{const k=cnt[s.t]=(cnt[s.t]||0)+1;let c=0;const m=p.sets.find(q=>q.t===s.t&&++c===k);return m?setTxt(m,BW.test(name))+(s.t!=='N'?` (${s.t})`:''):'—'})}
 function renderEd(){
