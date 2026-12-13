@@ -22,6 +22,27 @@ h1{font-size:34px;font-weight:800;margin:calc(44px + env(safe-area-inset-top)) 0
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #lgn{position:fixed;top:0;left:0;right:0;height:var(--fh);z-index:99;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px}#lgn .lgb{background:#1c2128;border-radius:16px;padding:22px;max-width:360px;width:100%}#lgn b{font-size:22px}#lgn p{color:#9aa4ae;font-size:15px;margin:10px 0 18px}
 :root{--fh:100vh}@supports(height:100lvh){:root{--fh:100lvh}}
+
+/* live/edit workout sizes matched to Strong */
+#ed .top{padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:0;background:var(--bg)}
+#ed .top .x{width:48px;height:35px;font-size:18px}
+#ed [data-a=edfinish]{height:35px;padding:0 18px!important;font-size:18px;font-weight:700;border-radius:10px}
+#ed .nmrow{margin-top:14px}
+#ed .mrow{padding:3px 0}
+#ed:not(.col) section.ex{margin-top:26px}
+#ed .exh h3{font-size:19px}
+#ed .row{grid-template-columns:32px minmax(0,1fr) 68px 68px 32px;gap:7px}
+#ed .row.h{font-size:17px;margin:16px 0 10px}
+#ed .lab,#ed .ck{height:27px;border-radius:7px;font-size:16px}#ed .ck{font-size:20px;font-weight:700}
+#ed .row:not(.done) .ck{background:#1e2227}#ed .done .ck{background:var(--green)}
+#ed .lab{background:#1e2227}#ed .lab.W{background:#3a3226}
+#ed .row input{height:27px;padding:0 2px;font-size:17px;border-radius:7px;background:#1e2227}
+#ed .prev{font-size:17px;color:#5f6873}
+#ed .rest{margin:7px 0;font-size:17px;font-weight:700}
+#ed .rin{font-size:17px;padding:0}
+#ed .sw{margin-top:0}
+#ed .add{min-height:24px;height:24px;margin-top:6px;font-size:17px;font-weight:600;border-radius:7px;background:#1e2227}
+#ed .sticky{font-weight:600;font-size:17px;border-bottom:1.5px solid #a8902a;margin:12px -16px 0;padding:9px 16px}
 </style>
 </head>
 <body>
@@ -273,9 +294,9 @@ function labels(sets){let n=0;return sets.map(s=>s.t==='N'?String(++n):s.t)}
 function prevFor(name,sets){const p=lastWith(name,A.mode==='edit'?A.id:null);if(!p)return sets.map(()=>'');const cnt={};return sets.map(s=>{const k=cnt[s.t]=(cnt[s.t]||0)+1;let c=0;const m=p.sets.find(q=>q.t===s.t&&++c===k);return m?setTxt(m,BW.test(name))+(s.t!=='N'?` (${s.t})`:''):'—'})}
 function renderEd(){
  const live=A.mode==='live',tpl=A.mode==='tpl';
- const head=`<div class="top"><button class="x" data-a="edmin">${live?'⌄':'✕'}</button><span class="t" id="el">${live?fmtT((Date.now()-A.start)/1000):A.mode==='edit'?'Edit Workout':'Edit Template'}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
+ const head=`<div class="top"><button class="x" data-a="edmin">${live?'⌄':'✕'}</button><span class="t">${live?'':A.mode==='edit'?'Edit Workout':'Edit Template'}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
  let html=`<div class="pad"><div class="nmrow"><input value="${esc(A.name)}" data-f="name" class="nm"><button class="sq" data-a="wmenu">•••</button></div>
- ${A.mode==='edit'?`<button class="mrow" data-a="wtime">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></button><button class="mrow" data-a="wtime">${CLK2}<span>${fmtDur(((A.end||A.start)-A.start)/1000)}</span></button>`:''}
+ ${A.mode==='edit'?`<button class="mrow" data-a="wtime">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></button><button class="mrow" data-a="wtime">${CLK2}<span>${fmtDur(((A.end||A.start)-A.start)/1000)}</span></button>`:live?`<div class="mrow">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="mrow">${CLK2}<span id="el">${fmtT((Date.now()-A.start)/1000)}</span></div>`:''}
  ${tpl?'':(A.note||A.shownote)?`<textarea rows="1" data-f="wnote" placeholder="Workout note" style="margin-top:8px">${esc(A.note||'')}</textarea>`:''}</div>`;
  A.ex.forEach((e,i)=>{const bw=BW.test(e.n),lab=labels(e.sets),pv=prevFor(e.n,e.sets);
   html+=`<section class="ex ${e.ss?'ss':''}"><div class="exh"><h3 data-drag="ex" data-idx="${i}" data-label="${esc(e.n)}">${esc(e.n)}</h3><button class="sq" data-a="exmenu" data-i="${i}">•••</button></div>
