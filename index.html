@@ -139,7 +139,10 @@ section.ghost{background:#2b323b;border-radius:12px;padding-top:12px;padding-bot
 <div id="sh" hidden><div id="shb"></div></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>window.__fb=new Promise(r=>window.__fbResolve=r);</script>
+<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15a';
+/* get the newest version as soon as the app comes back to the front */
+(function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();busy=false;if(v&&v!==window.BUILD){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)){setTimeout(chk,5000);return}let k={};try{k=JSON.parse(sessionStorage.getItem('tl.rl')||'{}')}catch(e){}if(k.v===v&&Date.now()-k.t<60000)return;try{sessionStorage.setItem('tl.rl',JSON.stringify({v,t:Date.now()}))}catch(e){}(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}}).catch(()=>{busy=false})};
+document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk);window.addEventListener('focus',chk);setTimeout(chk,1500)})();</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -273,7 +276,7 @@ function profView(){
  <div class="card"><b>データ</b><p class="mute" style="font-size:14px">保存先:<b id="sync">${esc(syncMsg)}</b><br>Firebase(Google アカウント)に保存。電波がなくても記録でき、つながったら自動で送ります。</p>
  <label class="btn k" style="text-align:center">Strong の記録を取り込む(CSV)<input type="file" accept=".csv,text/csv" id="csv" hidden></label>
  <button class="btn k" style="margin-top:10px" data-a="${window.__fbUser?'logout':'login'}">${window.__fbUser?'ログアウト('+esc(window.__fbUser)+')':'Google でログイン'}</button>
- <button class="btn r" style="margin-top:10px" data-a="reset">全部消してやり直す</button></div>`;
+ <button class="btn r" style="margin-top:10px" data-a="reset">全部消してやり直す</button><p class="mute" style="font-size:12px;text-align:center;margin-top:12px">version ${window.BUILD}</p></div>`;
 }
 function drawChart(){
  const s=$('#ch');if(!s)return;const cut=Date.now()-183*864e5,cols=['#ff9f2e','#2f9bff','#2fc96b'];
