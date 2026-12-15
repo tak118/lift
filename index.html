@@ -140,7 +140,11 @@ section.ghost{background:#2b323b;border-radius:12px;padding-top:12px;padding-bot
 <div id="sh" hidden><div id="shb"></div></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15e';
+<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15f';
+/* full screen height: iOS home-screen apps can report a shorter height (keyboard / safe area); use the real screen height there */
+(function(){const st=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ const set=()=>{let h=window.innerHeight;if(st&&screen&&screen.height){const port=window.innerWidth<window.innerHeight||window.innerWidth<=Math.min(screen.width,screen.height);h=Math.max(h,port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))}document.documentElement.style.setProperty('--fh',h+'px')};
+ set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,300))})();
 /* get the newest version as soon as the app comes back to the front */
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();busy=false;if(v&&v!==window.BUILD){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)){setTimeout(chk,5000);return}let k={};try{k=JSON.parse(sessionStorage.getItem('tl.rl')||'{}')}catch(e){}if(k.v===v&&Date.now()-k.t<60000)return;try{sessionStorage.setItem('tl.rl',JSON.stringify({v,t:Date.now()}))}catch(e){}(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}}).catch(()=>{busy=false})};
 document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk);window.addEventListener('focus',chk);setTimeout(chk,1500)})();</script>
@@ -174,25 +178,25 @@ const SEED=()=>[
 ].map(t=>({...t,folder:'Paternity Programs @WCC'}));
 
 /* ---- storage (this iPhone only until Firebase is connected) ---- */
-const LS={get(k,d){try{const v=localStorage.getItem('tl.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tl.'+k,JSON.stringify(v));return true}catch(e){toast('保存できませんでした');return false}}};
+const LS={get(k,d){try{const v=localStorage.getItem('tl.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tl.'+k,JSON.stringify(v));return true}catch(e){toast('Could not save');return false}}};
 /* ---- cloud save (Firebase Firestore; works offline, syncs when online) ---- */
-let DB=null,ready=false,dbDone=false,syncMsg='この端末だけに保存中';
+let DB=null,ready=false,dbDone=false,syncMsg='Saved on this device';
 const SY={st:null,busy:false,again:false,hm:{},hT:null,hb:false,ha:false};
 const pj=o=>JSON.parse(JSON.stringify(o??null));
 function pushState(){if(!DB||!ready)return;clearTimeout(SY.st);SY.st=setTimeout(writeState,700)}
-async function writeState(){if(SY.busy){SY.again=true;return}SY.busy=true;try{await DB.doc('tl/state').set(pj({T,F,A,tm:timer,u:Date.now()}));syncMsg='クラウドに保存済み'}catch(e){syncMsg='クラウドに保存できませんでした('+(e&&e.code||'error')+')'}SY.busy=false;if(SY.again){SY.again=false;writeState()}}
+async function writeState(){if(SY.busy){SY.again=true;return}SY.busy=true;try{await DB.doc('tl/state').set(pj({T,F,A,tm:timer,u:Date.now()}));syncMsg='Synced'}catch(e){syncMsg='Sync failed ('+(e&&e.code||'error')+')'}SY.busy=false;if(SY.again){SY.again=false;writeState()}}
 const mkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function pushHist(){if(!DB||!ready)return;clearTimeout(SY.hT);SY.hT=setTimeout(writeHist,500)}
 async function writeHist(){if(SY.hb){SY.ha=true;return}SY.hb=true;try{const g={};H.forEach(w=>(g[mkey(w.start)]=g[mkey(w.start)]||[]).push(w));
  for(const m of Object.keys(g)){const j=JSON.stringify(g[m]);if(SY.hm[m]===j)continue;await DB.doc('tlh/'+m).set({w:pj(g[m])});SY.hm[m]=j}
- for(const m of Object.keys(SY.hm))if(!g[m]){await DB.doc('tlh/'+m).delete();delete SY.hm[m]}syncMsg='クラウドに保存済み'}catch(e){syncMsg='クラウドに保存できませんでした('+(e&&e.code||'error')+')'}
+ for(const m of Object.keys(SY.hm))if(!g[m]){await DB.doc('tlh/'+m).delete();delete SY.hm[m]}syncMsg='Synced'}catch(e){syncMsg='Sync failed ('+(e&&e.code||'error')+')'}
  SY.hb=false;if(SY.ha){SY.ha=false;writeHist()}}
-async function initDB(){try{const fb=await window.__fb;const user=await fb.user();if(!user){syncMsg='ログインしていません(この端末だけに保存中)';showLogin();return}const db=fb.db(user.uid);
+async function initDB(){try{const fb=await window.__fb;const user=await fb.user();if(!user){syncMsg='Not signed in (saved on this device)';showLogin();return}const db=fb.db(user.uid);
  const [st,hs]=await Promise.all([db.doc('tl/state').get(),db.collection('tlh').get()]);DB=db;
  if(st.exists){const d=pj(st.data());if((d.u||0)>=(LS.get('stu',0)||0)){T=d.T||T;F=d.F||F;A=d.A??null;timer=d.tm??null;LS.set('tpl',T);LS.set('folders',F);LS.set('active',A);LS.set('timer',timer);fixF()}}
  if(!hs.empty){const all=[];hs.docs.forEach(x=>{const w=x.data().w||[];SY.hm[x.id]=JSON.stringify(w);all.push(...pj(w))});const ids=new Set(all.map(w=>w.id));H.forEach(w=>{if(!ids.has(w.id))all.push(w)});H=all;H.sort((a,b)=>b.start-a.start);LS.set('hist',H)}
- ready=true;syncMsg='クラウドに保存済み';if(!st.exists)pushState();if(hs.empty&&H.length||H.length!==hs.docs.reduce((n,x)=>n+(x.data().w||[]).length,0))pushHist();
- if(edOpen&&A)renderEd();else if(edOpen&&!A)closeEd();else render()}catch(e){console.error(e);syncMsg='クラウドにつながりません(この端末だけに保存中)'}finally{dbDone=true}}
+ ready=true;syncMsg='Synced';if(!st.exists)pushState();if(hs.empty&&H.length||H.length!==hs.docs.reduce((n,x)=>n+(x.data().w||[]).length,0))pushHist();
+ if(edOpen&&A)renderEd();else if(edOpen&&!A)closeEd();else render()}catch(e){console.error(e);syncMsg='Offline (saved on this device)'}finally{dbDone=true}}
 let F=LS.get('folders',null);let H=LS.get('hist',[]),T=LS.get('tpl',null)||SEED(),A=LS.get('active',null),tab=LS.get('tab','start'),timer=LS.get('timer',null);
 const stamp=()=>{if(dbDone)LS.set('stu',Date.now())};
 const saveH=()=>{H.sort((a,b)=>b.start-a.start);LS.set('hist',H);pushHist()},saveT=()=>{LS.set('tpl',T);stamp();pushState()},saveA=()=>{LS.set('active',A);stamp();pushState()},saveTm=()=>{LS.set('timer',timer);stamp();pushState()};
@@ -221,7 +225,7 @@ function input(title,val,ph){return new Promise(res=>{sheet(title,`<input id="in
 function restPick(title,cur){return restMulti(title,[{v:cur}]).then(a=>a?a[0]:null)}
 function restMulti(title,rows){return new Promise(res=>{
  sheet(title,rows.map((r,k)=>`${r.l?`<div style="font-weight:600;margin:${k?16:4}px 0 6px">${esc(r.l)}</div>`:''}<input id="rp${k}" class="rpi" inputmode="numeric" style="font-size:${rows.length>1?34:44}px;font-weight:800;text-align:center;letter-spacing:1px" value="${fmtT(r.v||0)}">`).join('')+`
- <p class="mute" style="font-size:13px;text-align:center;margin:8px 0 10px">数字を打つと 0:00 から右につまります(例:1→3→0 で 1:30)</p>
+ 
  <button class="btn" style="margin-top:4px" data-a="rpok">OK</button>`,()=>{rows.forEach((r,k)=>{const el=$('#rp'+k);let dg='',typed=false;const orig=fmtT(r.v||0);
   const show=()=>{const d=dg.replace(/^0+/,'').slice(-4).padStart(3,'0');el.value=(+d.slice(0,-2))+':'+d.slice(-2)};
   el.addEventListener('focus',()=>{dg='';typed=false;el.value='0:00';setTimeout(()=>el.setSelectionRange(el.value.length,el.value.length),0)});
@@ -252,17 +256,17 @@ function startView(){
  F.forEach((f,fi)=>{const list=T.map((t,k)=>({t,k})).filter(x=>x.t.folder===f.name);
   h+=`<div class="fold">${FOLD.replace('width="26" height="22"','width="15" height="13"')}<span>${esc(f.name)} (${list.length})</span><button class="dots" data-a="fmenu" data-f="${fi}">•••</button></div>`;
   if(f.col)return;
-  h+=list.length?`<div class="grid2 tgrid">${list.map(({t,k})=>{const l=lastOfT(t);return`<div class="tcard" data-a="tprev" data-id="${esc(t.id)}" data-drag="tpl${fi}" data-idx="${k}" data-label="${esc(t.name)}"><b>${esc(t.name)}</b><button class="dots" data-a="tmenu" data-id="${esc(t.id)}">•••</button><div class="ex2">${esc(exList(t))}</div><div class="ago">${CLK}${l?esc(agoLabel(l)):'Never'}</div></div>`}).join('')}</div>`:`<p class="mute">ルーティンがありません</p>`});
+  h+=list.length?`<div class="grid2 tgrid">${list.map(({t,k})=>{const l=lastOfT(t);return`<div class="tcard" data-a="tprev" data-id="${esc(t.id)}" data-drag="tpl${fi}" data-idx="${k}" data-label="${esc(t.name)}"><b>${esc(t.name)}</b><button class="dots" data-a="tmenu" data-id="${esc(t.id)}">•••</button><div class="ex2">${esc(exList(t))}</div><div class="ago">${CLK}${l?esc(agoLabel(l)):'Never'}</div></div>`}).join('')}</div>`:`<p class="mute">No templates</p>`});
  return h;
 }
 function histView(){
- if(!H.length)return`<h1>History</h1><div class="card"><p>まだ記録がありません。</p><p class="mute">Profile の「Strong の記録を取り込む」から CSV を入れると、2024年からの記録が出ます。</p></div>`;
+ if(!H.length)return`<h1>History</h1><div class="card"><p>No workouts yet.</p><p class="mute">Import your Strong CSV from Profile to see your history.</p></div>`;
  let out='<h1>History</h1>',mon='';
  H.slice(0,150).forEach(w=>{const d=new Date(w.start),m=d.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();if(m!==mon){mon=m;out+=`<p class="mute" style="margin:18px 0 8px">${m}</p>`}
   out+=`<div class="card hc" style="cursor:pointer" data-a="hopen" data-id="${esc(w.id)}"><div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">${esc(w.name)}</b><button class="dots" data-a="hmenu" data-id="${esc(w.id)}">•••</button></div><div class="mute">${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div>
   <div class="kpi"><span>${IC.clk}${fmtDur((w.end-w.start)/1000)}</span><span>${IC.wt}${Math.round(vol(w))} lb</span><span>${IC.tr}${w.prs||0} PRs</span></div><div class="st"><b style="flex:1">Exercise</b><b style="width:44%">Best Set</b></div>
   ${w.ex.map(e=>{const b=best(e),bw=BW.test(e.n);return`<div class="st mute"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cnt(e)} × ${esc(e.n)}</span><span style="width:44%">${b?esc(setTxt(b,bw)):''}</span></div>`}).join('')}</div>`});
- if(H.length>150)out+=`<p class="mute">古い記録 ${H.length-150} 回分は省略しています。</p>`;
+ if(H.length>150)out+=`<p class="mute">${H.length-150} older workouts not shown.</p>`;
  return out;
 }
 function weekStart(ms){const d=new Date(ms);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime()}
@@ -270,19 +274,19 @@ function profView(){
  const now=weekStart(Date.now()),wk=[];for(let i=7;i>=0;i--){const s=now-i*7*864e5;wk.push({s,n:H.filter(w=>weekStart(w.start)===s).length})}
  const mx=Math.max(5,...wk.map(x=>x.n));
  return`<h1>Profile</h1><div class="card"><b style="font-size:20px">Tak</b><div class="mute">${H.length} workouts</div></div>
- <div class="card"><b>Workouts Per Week</b><div class="mute" style="font-size:14px;margin-bottom:8px">目標 4回</div>
+ <div class="card"><b>Workouts Per Week</b><div class="mute" style="font-size:14px;margin-bottom:8px">Goal: 4</div>
  <div class="bars"><span class="goal" style="bottom:${4/mx*100}%"></span>${wk.map(x=>`<div style="height:${x.n/mx*100}%" title="${x.n}"></div>`).join('')}</div>
  <div class="wk">${wk.map(x=>{const d=new Date(x.s);return`<span>${d.getMonth()+1}/${d.getDate()}</span>`}).join('')}</div></div>
- <div class="card"><b>Big 3 · 推定1RM</b><div class="mute" style="font-size:14px">直近6か月、1回ごとの最良のセット(W を除く)</div><div class="fig"><svg id="ch"></svg></div><div class="leg" id="leg"></div></div>
- <div class="card"><b>データ</b><p class="mute" style="font-size:14px">保存先:<b id="sync">${esc(syncMsg)}</b><br>Firebase(Google アカウント)に保存。電波がなくても記録でき、つながったら自動で送ります。</p>
- <label class="btn k" style="text-align:center">Strong の記録を取り込む(CSV)<input type="file" accept=".csv,text/csv" id="csv" hidden></label>
- <button class="btn k" style="margin-top:10px" data-a="${window.__fbUser?'logout':'login'}">${window.__fbUser?'ログアウト('+esc(window.__fbUser)+')':'Google でログイン'}</button>
- <button class="btn r" style="margin-top:10px" data-a="reset">全部消してやり直す</button><p class="mute" style="font-size:12px;text-align:center;margin-top:12px">version ${window.BUILD}</p></div>`;
+ <div class="card"><b>Big 3 · Estimated 1RM</b><div class="mute" style="font-size:14px">Last 6 months, best set per workout</div><div class="fig"><svg id="ch"></svg></div><div class="leg" id="leg"></div></div>
+ <div class="card"><b>Data</b><p class="mute" style="font-size:14px">Sync: <b id="sync">${esc(syncMsg)}</b></p>
+ <label class="btn k" style="text-align:center">Import Strong CSV<input type="file" accept=".csv,text/csv" id="csv" hidden></label>
+ <button class="btn k" style="margin-top:10px" data-a="${window.__fbUser?'logout':'login'}">${window.__fbUser?'Log Out ('+esc(window.__fbUser)+')':'Sign in with Google'}</button>
+ <button class="btn r" style="margin-top:10px" data-a="reset">Reset All Data</button><p class="mute" style="font-size:12px;text-align:center;margin-top:12px">version ${window.BUILD}</p></div>`;
 }
 function drawChart(){
  const s=$('#ch');if(!s)return;const cut=Date.now()-183*864e5,cols=['#ff9f2e','#2f9bff','#2fc96b'];
  const ser=BIG3.map(n=>H.filter(w=>w.start>=cut).map(w=>{const e=w.ex.find(x=>x.n===n);const b=e&&best(e);return b?{x:w.start,y:e1(b.w,b.r)}:null}).filter(p=>p&&p.y).reverse());
- const draw=()=>{const W=s.clientWidth,Hh=s.clientHeight,all=ser.flat();if(!all.length){s.innerHTML=`<text x="12" y="30" fill="#8b94a1" font-size="14">記録を取り込むとグラフが出ます</text>`;return}
+ const draw=()=>{const W=s.clientWidth,Hh=s.clientHeight,all=ser.flat();if(!all.length){s.innerHTML=`<text x="12" y="30" fill="#8b94a1" font-size="14">Import your history to see the chart</text>`;return}
   const y0=Math.min(...all.map(p=>p.y))*.9,y1=Math.max(...all.map(p=>p.y))*1.05,X=x=>8+(x-cut)/(Date.now()-cut)*(W-56),Y=y=>Hh-18-(y-y0)/(y1-y0)*(Hh-30);
   let g='';[y0,(y0+y1)/2,y1].forEach(v=>g+=`<line x1="8" x2="${W-48}" y1="${Y(v)}" y2="${Y(v)}" stroke="#363d47"/><text x="${W-44}" y="${Y(v)+4}" fill="#8b94a1" font-size="12">${Math.round(v)}</text>`);
   ser.forEach((p,i)=>{if(!p.length)return;g+=`<polyline fill="none" stroke="${cols[i]}" stroke-width="2.5" points="${p.map(q=>X(q.x)+','+Y(q.y)).join(' ')}"/>`+p.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3" fill="${cols[i]}"/>`).join('')});s.innerHTML=g};
@@ -298,8 +302,8 @@ function exHist(n,back){const bw=BW.test(n);const ws=H.filter(w=>w.ex.some(e=>e.
   <div class="st" style="font-weight:600;font-size:14px"><span style="flex:1">Sets Performed</span><span>1RM</span></div>
   ${sets.map(s=>{const lab=s.t==='N'?String(++k):s.t;const c=s.t==='W'?'color:var(--w)':s.t==='D'?'color:var(--d)':s.t==='F'?'color:var(--f)':'';const r1=!bw&&s.w&&s.r?Math.round(e1(s.w,s.r)):'';
    return`<div class="st" style="font-size:16px"><span style="width:26px;${c};font-weight:600">${lab}</span><span style="flex:1;${c}">${esc(setTxt(s,bw))}</span><span class="mute">${r1}</span></div>`}).join('')}</div>`}).join('')
-  :'<p class="mute" style="text-align:center;margin:30px 0">まだ記録がありません</p>';
- sheet(n,`<div class="mute" style="margin:-4px 0 12px">${esc(PART(n))}${ws.length?` · ${ws.length} 回`:''}</div>${body}`);
+  :'<p class="mute" style="text-align:center;margin:30px 0">No history yet</p>';
+ sheet(n,`<div class="mute" style="margin:-4px 0 12px">${esc(PART(n))}${ws.length?` · ${ws.length} times`:''}</div>${body}`);
  if(back)sheetBack=back}
 /* ---- template preview ---- */
 function tPreview(t){const l=lastOfT(t);
@@ -307,7 +311,7 @@ function tPreview(t){const l=lastOfT(t);
  <button class="btn" style="margin-top:18px;min-height:52px;font-size:20px" data-a="tstart" data-id="${esc(t.id)}">Start Workout</button>`,null,`<button style="color:var(--blue);font-size:19px;width:48px" data-a="tedit" data-id="${esc(t.id)}">Edit</button>`)}
 const clone=o=>JSON.parse(JSON.stringify(o));
 async function startFrom(src,name,tid){
- if(A&&!(await ask('ワークアウト中です','今のワークアウトを捨てて、新しく始めますか?',[['新しく始める','r'],['やめる','k']])===0))return;
+ if(A&&!(await ask('Workout in Progress','Discard the current workout and start a new one?',[['Start New','r'],['Cancel','k']])===0))return;
  const ex=clone(src).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}));
  A={id:'w'+Date.now(),mode:'live',name,tid:tid||null,start:Date.now(),note:'',ex};timer=null;saveTm();saveA();closeSheet();openEd();
 }
@@ -356,7 +360,7 @@ setInterval(tick,500);
 function tPanel(){const p=$('#tp');p.hidden=false;p.innerHTML=`<button class="big" data-a="tpause" id="tpt">${timer&&timer.paused!=null?'Resume':'Pause'}</button>
  <div style="display:flex;gap:6px"><button class="s" style="flex:1" data-a="tminus">−15</button><button class="s" style="flex:1" data-a="tplus">+15</button></div>
  <button class="s" data-a="treset">Reset</button><button class="s" style="background:var(--blue);color:#fff;font-weight:700" data-a="tskip">Skip</button>
- <button class="s" style="grid-column:span 2;min-height:40px" data-a="tclose">閉じる</button>`;tick()}
+ <button class="s" style="grid-column:span 2;min-height:40px" data-a="tclose">Close</button>`;tick()}
 const SWI='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-8.2 5.3"/><path d="M12 7.5V12l3 2"/><path d="M4 3.5v4.5h4.5"/></svg>';
 function renderMini(){const m=$('#mini');if(A&&A.mode==='live'&&!edOpen){m.hidden=false;const tx=fmtT((Date.now()-A.start)/1000)+(timer?' · Rest '+fmtT(remain()):'');
  if(m.dataset.k!==A.id+A.name){m.dataset.k=A.id+A.name;m.innerHTML=`<div class="mgrab" data-a="edopen"></div><div class="mrow2"><span style="width:79px"></span><button class="mc" data-a="edopen"><b>${esc(A.name)}</b><span id="mtx"></span></button><button class="mfin" data-a="minifin">Finish</button></div>`}
@@ -365,16 +369,16 @@ function renderMini(){const m=$('#mini');if(A&&A.mode==='live'&&!edOpen){m.hidde
 /* ---- finishing ---- */
 function sig(ex){return ex.map(e=>e.n+'|'+e.sets.map(s=>s.t+s.rest).join(',')+'|'+e.sticky+'|'+(e.ss||'')).join('#')}
 async function finish(){
- if(A.mode==='tpl'){const t=T.find(x=>x.id===A.tid);if(t){t.name=A.name;t.ex=clone(A.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}))}else T.push({id:uid(),name:A.name,folder:T[0]?.folder||'Templates',ex:clone(A.ex)});saveT();A=null;saveA();closeEd();toast('ルーティンを保存しました');return}
- if(A.mode==='edit'){const i=H.findIndex(w=>w.id===A.id);A.ex.forEach(e=>e.sets.forEach(s=>s.done=true));const {mode,shownote,...w}=A;if(i>=0)H[i]=w;saveH();A=null;saveA();closeEd();toast('記録を直しました');return}
+ if(A.mode==='tpl'){const t=T.find(x=>x.id===A.tid);if(t){t.name=A.name;t.ex=clone(A.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}))}else T.push({id:uid(),name:A.name,folder:T[0]?.folder||'Templates',ex:clone(A.ex)});saveT();A=null;saveA();closeEd();toast('Template saved');return}
+ if(A.mode==='edit'){const i=H.findIndex(w=>w.id===A.id);A.ex.forEach(e=>e.sets.forEach(s=>s.done=true));const {mode,shownote,...w}=A;if(i>=0)H[i]=w;saveH();A=null;saveA();closeEd();toast('Workout updated');return}
  const un=A.ex.some(e=>e.sets.some(s=>!s.done));
- if(un){const c=await ask('Finish Workout?','✓ していないセットがあります。空のセットは消します。',[['Complete Unfinished Sets','g'],['Discard Unfinished Sets','r'],['Cancel','k']]);if(c===2||c===undefined)return;
+ if(un){const c=await ask('Finish Workout?','Some sets are not completed. Empty sets will be removed.',[['Complete Unfinished Sets','g'],['Discard Unfinished Sets','r'],['Cancel','k']]);if(c===2||c===undefined)return;
   A.ex.forEach(e=>{e.sets=e.sets.filter(s=>c===0?(s.w!=null||s.r!=null):s.done);e.sets.forEach(s=>s.done=true)});A.ex=A.ex.filter(e=>e.sets.length)}
- if(!A.ex.length){A=null;saveA();closeEd();toast('セットがなかったので記録しませんでした');return}
+ if(!A.ex.length){A=null;saveA();closeEd();toast('No sets completed. Workout not saved.');return}
  const t=T.find(x=>x.id===A.tid);
  if(t){const same=sig(t.ex)===sig(A.ex),vals=JSON.stringify(t.ex.map(e=>e.sets.map(s=>[s.w,s.r])))!==JSON.stringify(A.ex.map(e=>e.sets.map(s=>[s.w,s.r])));
   if(!same||vals){const opts=same?[['Update Values Only'],['Keep Original Template','k']]:[['Update Template and Values','r'],['Keep Original Template','k']];
-   const c=await ask('Update Template','ルーティンと変わったところがあります。ルーティンも更新しますか?',opts);
+   const c=await ask('Update Template','You made changes to this workout compared to the template. Would you like to update the template?',opts);
    if(c===0){if(same)t.ex.forEach((e,i)=>e.sets.forEach((s,j)=>{s.w=A.ex[i].sets[j].w;s.r=A.ex[i].sets[j].r}));else t.ex=clone(A.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}));saveT()}}}
  let prs=0;A.ex.forEach(e=>{const b=best(e);if(!b||!b.w)return;let pe=0,pw=0;H.forEach(w=>w.ex.forEach(x=>{if(x.n!==e.n)return;x.sets.forEach(s=>{if(s.t==='W')return;pe=Math.max(pe,e1(s.w,s.r));pw=Math.max(pw,s.w||0)})}));
   const hadHist=H.some(w=>w.ex.some(x=>x.n===e.n));if(!hadHist)return;if(e1(b.w,b.r)>pe+.01)prs++;if(Math.max(...e.sets.filter(s=>s.t!=='W').map(s=>s.w||0))>pw)prs++});
@@ -410,7 +414,7 @@ function parseCSV(txt){const rows=[];let r=[],f='',q=false;for(let i=0;i<txt.len
 const durSec=s=>{let t=0;const h=s.match(/(\d+)h/),m=s.match(/(\d+)\s*min/),x=s.match(/(\d+)s\b/);if(h)t+=h[1]*3600;if(m)t+=m[1]*60;if(x)t+=+x[1];return t||60};
 function importCSV(txt){const rows=parseCSV(txt.replace(/^﻿/,'')),hd=rows.shift();const ix=k=>hd.indexOf(k);
  const I={d:ix('Date'),n:ix('Workout Name'),du:ix('Duration'),e:ix('Exercise Name'),o:ix('Set Order'),w:ix('Weight'),r:ix('Reps'),s:ix('Seconds'),no:ix('Notes'),wn:ix('Workout Notes')};
- if(I.d<0||I.e<0)throw new Error('Strong の CSV ではないようです');
+ if(I.d<0||I.e<0)throw new Error('Not a Strong CSV file');
  const map=new Map();for(const r of rows){if(r.length<5)continue;const key=r[I.d]+'|'+r[I.n];let w=map.get(key);
   if(!w){const [D,Tm]=r[I.d].split(' '),[y,mo,da]=D.split('-').map(Number),[hh,mi,ss]=(Tm||'0:0:0').split(':').map(Number),st=new Date(y,mo-1,da,hh,mi,ss).getTime();
    w={id:'s'+st,name:r[I.n].trim(),tid:null,start:st,end:st+durSec(r[I.du]||'')*1000,note:'',ex:[],prs:0};map.set(key,w)}
@@ -424,8 +428,8 @@ function importCSV(txt){const rows=parseCSV(txt.replace(/^﻿/,'')),hd=rows.shif
 
 /* ---- exercise picker ---- */
 function pick(title){return new Promise(res=>{const names=allNames();
- sheet(title,`<input id="q" placeholder="Search / 新しい種目名">${'<div id="ql"></div>'}`,()=>{const q=$('#q'),ql=$('#ql');const draw=()=>{const v=q.value.trim().toLowerCase(),m=names.filter(n=>n.toLowerCase().includes(v)).slice(0,80);
-  ql.innerHTML=(v&&!names.some(n=>n.toLowerCase()===v)?`<button class="li" data-pick="${esc(q.value.trim())}">＋ 新しく作る:${esc(q.value.trim())}</button>`:'')+m.map(n=>`<button class="li" data-pick="${esc(n)}">${esc(n)}</button>`).join('')};q.oninput=draw;draw()});pick.res=v=>{closeSheet();res(v)}})}
+ sheet(title,`<input id="q" placeholder="Search">${'<div id="ql"></div>'}`,()=>{const q=$('#q'),ql=$('#ql');const draw=()=>{const v=q.value.trim().toLowerCase(),m=names.filter(n=>n.toLowerCase().includes(v)).slice(0,80);
+  ql.innerHTML=(v&&!names.some(n=>n.toLowerCase()===v)?`<button class="li" data-pick="${esc(q.value.trim())}">+ Create: ${esc(q.value.trim())}</button>`:'')+m.map(n=>`<button class="li" data-pick="${esc(n)}">${esc(n)}</button>`).join('')};q.oninput=draw;draw()});pick.res=v=>{closeSheet();res(v)}})}
 
 const dimTo=(o,ms)=>{const d=$('#dim');d.style.transition=ms?`opacity ${ms}ms`:'none';d.style.opacity=o};
 /* ---- swipe the live workout down to put it away (like Strong) ---- */
@@ -499,7 +503,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!A)return;
   for(let q=j+1;q<ss.length;q++){const o=ss[q];if(o.t!==s.t||o.done)continue;o[k]=v;const el=document.querySelector(`.row input[data-i="${i}"][data-j="${q}"][data-k="${k}"]`);if(el)el.value=v??''}saveA()}
  else if(t.classList.contains('rin')){const raw=t.value.replace(/\D/g,''),dg=t.dataset.dg||'',shown=dg.replace(/^0+/,'').padStart(3,'0');let n=raw.length<shown.length?dg.slice(0,-1):(dg+raw.slice(-1)).slice(-4);t.dataset.dg=n;const d=n.replace(/^0+/,'').slice(-4).padStart(3,'0');t.value=(+d.slice(0,-2))+':'+d.slice(-2)}
  else if(t.dataset.f==='name'){A.name=t.value;saveA()}else if(t.dataset.f==='wnote'){A.note=t.value;saveA()}});
-document.addEventListener('change',async ev=>{if(ev.target.id!=='csv')return;const f=ev.target.files[0];if(!f)return;try{const n=importCSV(await f.text());toast(n+' 回分を取り込みました');render()}catch(e){toast(e.message)}});
+document.addEventListener('change',async ev=>{if(ev.target.id!=='csv')return;const f=ev.target.files[0];if(!f)return;try{const n=importCSV(await f.text());toast(n+' workouts imported');render()}catch(e){toast(e.message)}});
 document.addEventListener('click',async ev=>{
  if(suppress){suppress=false;ev.preventDefault();ev.stopPropagation();return}
   const p=ev.target.closest('[data-pick]');if(p){pick.res(p.dataset.pick);return}
@@ -513,15 +517,15 @@ document.addEventListener('click',async ev=>{
  case'inpok':input.res($('#inp').value.trim());break;
  case'exhist':{const tid=b.dataset.back;exHist(b.dataset.n,tid?()=>tPreview(T.find(x=>x.id===tid)):null);break}
  case'tprev':tPreview(T.find(t=>t.id===id));break;
- case'tnew':case'faddt':{const fo=a==='faddt'?F[+b.dataset.f].name:(F[0]?.name||'My Templates');const n=await input('New Template','','名前(例 Power A)');if(!n)break;if(A&&A.mode==='live'){toast('ワークアウト中は作れません');break}
+ case'tnew':case'faddt':{const fo=a==='faddt'?F[+b.dataset.f].name:(F[0]?.name||'My Templates');const n=await input('New Template','','Name');if(!n)break;if(A&&A.mode==='live'){toast('Not available during a workout');break}
   const t={id:uid(),name:n,folder:fo,ex:[]};T.push(t);saveT();A={id:t.id,mode:'tpl',tid:t.id,name:n,start:Date.now(),ex:[]};openEd();break}
- case'fnew':{const n=await input('New Folder','','フォルダの名前');if(n&&!F.some(f=>f.name===n)){F.push({name:n,col:false});saveF();render()}break}
+ case'fnew':{const n=await input('New Folder','','Folder Name');if(n&&!F.some(f=>f.name===n)){F.push({name:n,col:false});saveF();render()}break}
  case'tall':{const c=await ask('Templates','',[['Collapse All Folders'],['Expand All Folders']]);if(c===0||c===1){F.forEach(f=>f.col=c===0);saveF();render()}break}
  case'fmenu':{const f=F[+b.dataset.f];const c=await ask(f.name,'',[[f.col?'Expand Folder':'Collapse Folder'],['Add Template'],['Rename'],['Delete','r']]);
   if(c===0){f.col=!f.col;saveF();render()}
   else if(c===1){b.dataset.a='faddt';b.click()}
   else if(c===2){const n=await input('Rename Folder',f.name);if(n&&!F.some(x=>x.name===n)){T.forEach(t=>{if(t.folder===f.name)t.folder=n});f.name=n;saveT();saveF();render()}}
-  else if(c===3){const k=T.filter(t=>t.folder===f.name).length;const d=await ask('Delete Folder',`「${f.name}」${k?`と中のルーティン ${k} 個`:''}を消します。記録は残ります。`,[['消す','r'],['やめる','k']]);if(d===0){T=T.filter(t=>t.folder!==f.name);F=F.filter(x=>x!==f);if(!F.length)F.push({name:'My Templates',col:false});saveT();saveF();render()}}
+  else if(c===3){const k=T.filter(t=>t.folder===f.name).length;const d=await ask('Delete Folder',`「${f.name}」${k?` and ${k} templates in it`:''} will be deleted. Your history stays.`,[['Delete','r'],['Cancel','k']]);if(d===0){T=T.filter(t=>t.folder!==f.name);F=F.filter(x=>x!==f);if(!F.length)F.push({name:'My Templates',col:false});saveT();saveF();render()}}
   break}
  case'tmenu':{const t=T.find(x=>x.id===id);const c=await ask(t.name,'',[['Edit Template'],['Rename'],['Duplicate'],['Move to Folder'],['Delete','r']]);
   if(c===0){b.dataset.a='tedit';b.click()}
@@ -532,8 +536,8 @@ document.addEventListener('click',async ev=>{
   break}
  case'tstart':{const t=T.find(x=>x.id===id);startFrom(t.ex,t.name,t.id);break}
  case'empty':startFrom([],'Workout',null);break;
- case'tedit':{const t=T.find(x=>x.id===id);if(A&&A.mode==='live'){toast('ワークアウト中は直せません');break}A={id:t.id,mode:'tpl',tid:t.id,name:t.name,start:Date.now(),ex:clone(t.ex)};closeSheet();openEd();break}
- case'tdel':{const c=await ask('ルーティンを消す',`「${T.find(x=>x.id===id).name}」を消します。記録は残ります。`,[['消す','r'],['やめる','k']]);if(c===0){T=T.filter(x=>x.id!==id);saveT();render()}break}
+ case'tedit':{const t=T.find(x=>x.id===id);if(A&&A.mode==='live'){toast('Not available during a workout');break}A={id:t.id,mode:'tpl',tid:t.id,name:t.name,start:Date.now(),ex:clone(t.ex)};closeSheet();openEd();break}
+ case'tdel':{const c=await ask('Delete Template',`「${T.find(x=>x.id===id).name}」 will be deleted. Your history stays.`,[['Delete','r'],['Cancel','k']]);if(c===0){T=T.filter(x=>x.id!==id);saveT();render()}break}
  case'edopen':if(suppressMini)break;openEd();break;
  case'minifin':openEd();finish();break;
  case'edmin':if(A.mode==='live')closeEd();else{A=null;saveA();closeEd()}break;
@@ -541,22 +545,22 @@ document.addEventListener('click',async ev=>{
  case'wmenu':{const opts=[[A.note||A.shownote?'Edit Workout Note':'Add Workout Note']];if(A.mode==='edit')opts.push(['Adjust Start/End Time']);const c=await ask(A.name,'',opts);
   if(c===0){A.shownote=true;renderEd();setTimeout(()=>{const t=document.querySelector('[data-f="wnote"]');t&&t.focus()},50)}else if(c===1)timeSheet();break}
  case'wtime':timeSheet();break;
- case'tsave':{const v=timeSheet.v;if(v.en<=v.st){toast('End Time は Start Time より後にしてください');break}A.start=v.st;A.end=v.en;saveA();closeSheet();renderEd();break}
+ case'tsave':{const v=timeSheet.v;if(v.en<=v.st){toast('End time must be after start time');break}A.start=v.st;A.end=v.en;saveA();closeSheet();renderEd();break}
  case'hmenu':{const c=await ask(H.find(x=>x.id===id)?.name||'','',[['Edit Workout'],['Save as Template'],['Perform Again'],['Delete','r']]);const act=['hedit','hsave','hagain','hdel'][c];
   if(act){const f=document.createElement('button');f.dataset.a=act;f.dataset.id=id;f.hidden=true;document.body.appendChild(f);f.click();f.remove()}break}
- case'cancelw':{const c=await ask('Cancel Workout','このワークアウトを記録せずに捨てますか?',[['捨てる','r'],['続ける','k']]);if(c===0){A=null;saveA();timer=null;saveTm();closeEd()}break}
+ case'cancelw':{const c=await ask('Cancel Workout','Discard this workout without saving?',[['Discard','r'],['Continue','k']]);if(c===0){A=null;saveA();timer=null;saveTm();closeEd()}break}
  case'check':{const s=ex.sets[j];s.done=!s.done;if(s.done){if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
    if(s.rest>0&&s.t!=='D'&&A.mode==='live')startTimer(i,j,s.rest)}else if(timer&&timer.i===i&&timer.j===j){timer=null;saveTm()}saveA();renderEd();break}
  case'addset':{const l=ex.sets.at(-1);ex.sets.push(l?{t:l.t==='W'?'N':l.t,w:l.w,r:l.r,rest:(l.t==='W'?(ex.krest??l.rest):l.rest)||120,done:false}:{t:'N',w:null,r:null,rest:120,done:false});saveA();renderEd();break}
- case'setmenu':{const c=await ask('Set',`${ex.n}`,[['Normal'],['W  Warm-up'],['D  Drop Set'],['F  Failure'],['Rest Timer','k'],['Delete Set','r']]);if(c==null)break;if(c===4){const v=await restPick('Rest Timer(0:00 でレストなし)',ex.sets[j].rest);if(v!=null)ex.sets[j].rest=v}else if(c===5)ex.sets.splice(j,1);else{ex.sets[j].t='NWDF'[c];if(c===2)ex.sets[j].rest=0}saveA();renderEd();break}
+ case'setmenu':{const c=await ask('Set',`${ex.n}`,[['Normal'],['W  Warm-up'],['D  Drop Set'],['F  Failure'],['Rest Timer','k'],['Delete Set','r']]);if(c==null)break;if(c===4){const v=await restPick('Rest Timer',ex.sets[j].rest);if(v!=null)ex.sets[j].rest=v}else if(c===5)ex.sets.splice(j,1);else{ex.sets[j].t='NWDF'[c];if(c===2)ex.sets[j].rest=0}saveA();renderEd();break}
  case'restedit':{const v=await restPick('Rest Timer',ex.sets[j].rest);if(v!=null){ex.sets[j].rest=v;saveA();renderEd()}break}
  case'exmenu':{const opts=[['Add Note'],[ex.sticky?'Edit Sticky Note':'Add Sticky Note'],['Update Rest Timers'],['Replace Exercise'],[ex.ss?'Remove from Superset':'Superset with Next'],['Move Up','k'],['Remove Exercise','r']];
   const c=await ask(ex.n,'',opts);
   if(c===0){const v=await input('Note',ex.note);if(v!=null)ex.note=v}
-  else if(c===1){const v=await input('Sticky Note(ルーティンに残るメモ)',ex.sticky);if(v!=null)ex.sticky=v}
+  else if(c===1){const v=await input('Sticky Note',ex.sticky);if(v!=null)ex.sticky=v}
   else if(c===2){const wu=ex.sets.find(s=>s.t==='W'),wk=ex.sets.find(s=>s.t!=='W'&&s.t!=='D');const v=await restMulti('Update Rest Timers',[{l:'Warm Up Sets',v:wu?wu.rest:60},{l:'Working Sets',v:wk?wk.rest:120}]);if(v){ex.wrest=v[0];ex.krest=v[1];ex.sets.forEach(s=>{if(s.t==='W')s.rest=v[0];else if(s.t!=='D')s.rest=v[1]})}}
   else if(c===3){const n=await pick('Replace Exercise');if(n){ex.n=n;const pv=lastWith(n,null);ex.sets.forEach((s,k)=>{s.done=false;const m=pv&&pv.sets[k];s.w=m?m.w:null;s.r=m?m.r:null})}}
-  else if(c===4){if(ex.ss){const g=ex.ss;ex.ss=null;const left=A.ex.filter(e=>e.ss===g);if(left.length<2)left.forEach(e=>e.ss=null)}else{const nx=A.ex[i+1];if(nx){const g=nx.ss||uid();ex.ss=g;nx.ss=g}else toast('下に種目がありません')}}
+  else if(c===4){if(ex.ss){const g=ex.ss;ex.ss=null;const left=A.ex.filter(e=>e.ss===g);if(left.length<2)left.forEach(e=>e.ss=null)}else{const nx=A.ex[i+1];if(nx){const g=nx.ss||uid();ex.ss=g;nx.ss=g}else toast('No exercise below')}}
   else if(c===5&&i>0){[A.ex[i-1],A.ex[i]]=[A.ex[i],A.ex[i-1]]}
   else if(c===6){A.ex.splice(i,1)}
   saveA();renderEd();break}
@@ -569,15 +573,15 @@ document.addEventListener('click',async ev=>{
  case'tskip':timer=null;saveTm();$('#tp').hidden=true;renderEd();break;
  case'hopen':hOpen(H.find(w=>w.id===id));break;
  case'hagain':{const w=H.find(x=>x.id===id);startFrom(w.ex,w.name,w.tid);break}
- case'hsave':{const w=H.find(x=>x.id===id);const n=await input('Save as Template(ルーティンの名前)',w.name);if(n){T.push({id:uid(),name:n,folder:T[0]?.folder||'Templates',ex:clone(w.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}))});saveT();toast('ルーティンに入れました');tab='start';LS.set('tab',tab);render()}break}
- case'hedit':{if(A&&A.mode==='live'){toast('ワークアウト中は直せません');break}const w=H.find(x=>x.id===id);A={...clone(w),mode:'edit'};closeSheet();openEd();break}
- case'hdel':{const c=await ask('Delete','この記録を消します。元に戻せません。',[['消す','r'],['やめる','k']]);if(c===0){H=H.filter(x=>x.id!==id);saveH();render()}break}
+ case'hsave':{const w=H.find(x=>x.id===id);const n=await input('Template Name',w.name);if(n){T.push({id:uid(),name:n,folder:T[0]?.folder||'Templates',ex:clone(w.ex).map(e=>({...e,note:'',sets:e.sets.map(s=>({...s,done:false}))}))});saveT();toast('Added to template');tab='start';LS.set('tab',tab);render()}break}
+ case'hedit':{if(A&&A.mode==='live'){toast('Not available during a workout');break}const w=H.find(x=>x.id===id);A={...clone(w),mode:'edit'};closeSheet();openEd();break}
+ case'hdel':{const c=await ask('Delete','This workout will be deleted. This cannot be undone.',[['Delete','r'],['Cancel','k']]);if(c===0){H=H.filter(x=>x.id!==id);saveH();render()}break}
  case'login':{(await window.__fb).login();break}
- case'logout':{const c=await ask('ログアウト','この端末からログアウトします。クラウドの記録は消えません。',[['ログアウト','r'],['やめる','k']]);if(c===0){(await window.__fb).logout();location.reload()}break}
- case'reset':{const c=await ask('全部消す','記録・ルーティン・ワークアウト中のものを全部消して、最初の7つのルーティンに戻します。元に戻せません。',[['全部消す','r'],['やめる','k']]);if(c===0){H=[];T=SEED();F=null;fixF();A=null;timer=null;saveH();saveT();saveA();saveTm();render()}break}
+ case'logout':{const c=await ask('Log Out','Your workouts stay in the cloud.',[['Log Out','r'],['Cancel','k']]);if(c===0){(await window.__fb).logout();location.reload()}break}
+ case'reset':{const c=await ask('Reset','This deletes all workouts and templates and restores the default 7 templates. This cannot be undone.',[['Reset','r'],['Cancel','k']]);if(c===0){H=[];T=SEED();F=null;fixF();A=null;timer=null;saveH();saveT();saveA();saveTm();render()}break}
  }
 });
-function showLogin(){if(document.getElementById('lgn'))return;const d=document.createElement('div');d.id='lgn';d.innerHTML='<div class="lgb"><b>Lift</b><p>記録をクラウドに保存するため、Google でログインしてください(最初の1回だけ)。</p><button class="btn b" id="lgo">Google でログイン</button><button class="btn k" id="lgs" style="margin-top:10px">あとで</button></div>';document.body.appendChild(d);d.querySelector('#lgo').onclick=async()=>{(await window.__fb).login()};d.querySelector('#lgs').onclick=()=>d.remove()}
+function showLogin(){if(document.getElementById('lgn'))return;const d=document.createElement('div');d.id='lgn';d.innerHTML='<div class="lgb"><b>Lift</b><p>Sign in with Google to sync your workouts.</p><button class="btn b" id="lgo">Sign in with Google</button><button class="btn k" id="lgs" style="margin-top:10px">Later</button></div>';document.body.appendChild(d);d.querySelector('#lgo').onclick=async()=>{(await window.__fb).login()};d.querySelector('#lgs').onclick=()=>d.remove()}
 if(A&&A.mode!=='live'){A=null;LS.set('active',null)}render();initDB();
 }
 </script>
@@ -593,7 +597,7 @@ const W=p=>({get:async()=>{const s=await getDoc(p);return{exists:s.exists(),data
 window.__fbResolve({
  user:()=>first,
  db:uid=>({doc:x=>W(doc(fs,'users/'+uid+'/'+x)),collection:x=>({get:async()=>{const q=await getDocs(collection(fs,'users/'+uid+'/'+x));return{empty:q.empty,docs:q.docs.map(d=>({id:d.id,data:()=>d.data()}))}}})}),
- login:async()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,pr)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,pr);else alert('ログインできませんでした: '+(e&&e.code||e))}},
+ login:async()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,pr)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,pr);else alert('Sign-in failed: '+(e&&e.code||e))}},
  logout:()=>signOut(auth)
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
