@@ -55,6 +55,7 @@ h1{font-size:34px;font-weight:800;margin:calc(32px + env(safe-area-inset-top)) 0
 #ed.live .top{padding-top:16px;border-radius:14px 14px 0 0}
 #ed.live .grab{top:6px}
 html.edon body{background:#0d0f12}
+html.edon.edpeek #view{display:block!important;filter:brightness(.55)}html.edon.edpeek nav{display:flex!important;filter:brightness(.55)}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ section.ghost{background:#2b323b;border-radius:12px;padding-top:12px;padding-bot
 <div id="sh" hidden><div id="shb"></div></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15b';
+<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15c';
 /* get the newest version as soon as the app comes back to the front */
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();busy=false;if(v&&v!==window.BUILD){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)){setTimeout(chk,5000);return}let k={};try{k=JSON.parse(sessionStorage.getItem('tl.rl')||'{}')}catch(e){}if(k.v===v&&Date.now()-k.t<60000)return;try{sessionStorage.setItem('tl.rl',JSON.stringify({v,t:Date.now()}))}catch(e){}(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}}).catch(()=>{busy=false})};
 document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk);window.addEventListener('focus',chk);setTimeout(chk,1500)})();</script>
@@ -313,7 +314,7 @@ async function startFrom(src,name,tid){
 
 /* ---- editor (live workout / edit history / edit template) ---- */
 let edOpen=false;
-function openEd(noAnim){const was=edOpen;edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
+function openEd(noAnim){const was=edOpen;edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate){document.documentElement.classList.add('edpeek');setTimeout(()=>document.documentElement.classList.remove('edpeek'),280)}if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
 function closeEd(){edOpen=false;$('#ed').hidden=true;$('#tp').hidden=true;document.documentElement.classList.remove('edon');render()}
 /* iOS: keyboard can shift the page under the fixed editor; keep the page pinned */
 const pin=()=>{if(edOpen&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)};document.addEventListener('focusout',()=>setTimeout(pin,60));window.addEventListener('scroll',pin,{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(pin,60));
@@ -431,20 +432,20 @@ function pick(title){return new Promise(res=>{const names=allNames();
  ed.addEventListener('touchstart',e=>{if(!A||A.mode!=='live'||e.touches.length>1)return;const inTop=!!e.target.closest('.top');if(!inTop&&ed.scrollTop>0)return;if(e.target.closest('input,textarea'))return;
   st={y:e.touches[0].clientY,x:e.touches[0].clientX,t:Date.now(),dy:0,on:false,inTop}},{passive:true});
  ed.addEventListener('touchmove',e=>{if(!st||drag)return;const dy=e.touches[0].clientY-st.y,dx=e.touches[0].clientX-st.x;
-  if(!st.on){if(Math.abs(dx)>Math.abs(dy)||dy<8||(!st.inTop&&ed.scrollTop>0)){if(Math.abs(dx)>8||dy<-8)st=null;return}st.on=true;ed.style.transition='none'}
+  if(!st.on){if(Math.abs(dx)>Math.abs(dy)||dy<8||(!st.inTop&&ed.scrollTop>0)){if(Math.abs(dx)>8||dy<-8)st=null;return}st.on=true;ed.style.transition='none';document.documentElement.classList.add('edpeek')}
   e.preventDefault();st.dy=Math.max(0,dy);ed.style.transform=`translateY(${st.dy}px)`},{passive:false});
  const end=()=>{if(!st)return;const s0=st;st=null;if(!s0.on)return;const v=s0.dy/Math.max(1,Date.now()-s0.t);
-  if(s0.dy>140||(v>.6&&s0.dy>40)){ed.style.transition='transform .22s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';if(edOpen)closeEd()},220)}
-  else{ed.style.transition='transform .2s ease-out';ed.style.transform='';setTimeout(()=>ed.style.transition='',200)}};
+  if(s0.dy>140||(v>.6&&s0.dy>40)){ed.style.transition='transform .22s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';if(edOpen)closeEd();document.documentElement.classList.remove('edpeek')},220)}
+  else{ed.style.transition='transform .2s ease-out';ed.style.transform='';setTimeout(()=>{ed.style.transition='';document.documentElement.classList.remove('edpeek')},200)}};
  ed.addEventListener('touchend',end);ed.addEventListener('touchcancel',end)})();
 (()=>{const m=$('#mini'),ed=$('#ed');let g=null;
  m.addEventListener('touchstart',e=>{if(!A||A.mode!=='live')return;g={y0:e.touches[0].clientY,t:Date.now(),on:false,dy:0}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!g)return;const dy=e.touches[0].clientY-g.y0;e.preventDefault();
-  if(!g.on){if(dy>-6)return;g.on=true;suppressMini=true;ed.style.transition='none';ed.style.transform='translateY(100%)';openEd(true);g.top=ed.getBoundingClientRect().top||0;g.h=ed.offsetHeight}
+  if(!g.on){if(dy>-6)return;g.on=true;suppressMini=true;document.documentElement.classList.add('edpeek');ed.style.transition='none';ed.style.transform='translateY(100%)';openEd(true);g.top=ed.getBoundingClientRect().top||0;g.h=ed.offsetHeight}
   g.dy=dy;const y=Math.max(0,g.y0+dy-g.top-20);ed.style.transform=`translateY(${y}px)`},{passive:false});
  const end=()=>{if(!g)return;const s0=g;g=null;setTimeout(()=>suppressMini=false,400);if(!s0.on)return;const v=-s0.dy/Math.max(1,Date.now()-s0.t);
-  if(-s0.dy>80||v>.4){ed.style.transition='transform .22s ease-out';ed.style.transform='';setTimeout(()=>ed.style.transition='',230)}
-  else{ed.style.transition='transform .2s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';closeEd()},200)}};
+  if(-s0.dy>80||v>.4){ed.style.transition='transform .22s ease-out';ed.style.transform='';setTimeout(()=>{ed.style.transition='';document.documentElement.classList.remove('edpeek')},230)}
+  else{ed.style.transition='transform .2s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';closeEd();document.documentElement.classList.remove('edpeek')},200)}};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 /* ---- long-press reorder (card / exercise follows the finger, others make room) ---- */
 let drag=null,suppress=false;
