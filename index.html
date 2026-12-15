@@ -198,8 +198,8 @@ const allNames=()=>{const s=new Set();BASE_EX.forEach(n=>s.add(n));T.forEach(t=>
 
 /* ---- UI basics ---- */
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(()=>el.hidden=true,2200)}
-function sheet(title,html,onRender,right){$('#sh').classList.remove('pop');$('#shb').innerHTML=`<div class="shh"><button class="x" data-a="shx">✕</button><b>${esc(title)}</b>${right||'<span style="width:48px"></span>'}</div>`+html;$('#sh').hidden=false;onRender&&onRender()}
-const closeSheet=()=>{$('#sh').hidden=true;$('#sh').classList.remove('pop');$('#shb').innerHTML=''};
+function sheet(title,html,onRender,right){sheetBack=null;$('#sh').classList.remove('pop');$('#shb').innerHTML=`<div class="shh"><button class="x" data-a="shx">✕</button><b>${esc(title)}</b>${right||'<span style="width:48px"></span>'}</div>`+html;$('#sh').hidden=false;onRender&&onRender()}
+let sheetBack=null;const closeSheet=()=>{$('#sh').hidden=true;$('#sh').classList.remove('pop');$('#shb').innerHTML='';if(sheetBack){const f=sheetBack;sheetBack=null;f()}};
 function ask(title,msg,btns){return new Promise(res=>{sheet(title,`<p class="mute">${esc(msg)}</p>`+btns.map((b,i)=>`<button class="btn ${b[1]||''}" style="margin-top:10px" data-ask="${i}">${esc(b[0])}</button>`).join(''));ask.res=v=>{closeSheet();res(v)}})}
 function input(title,val,ph){return new Promise(res=>{sheet(title,`<input id="inp" inputmode="${/^\d+$/.test(String(val??''))?'numeric':'text'}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"><button class="btn" style="margin-top:12px" data-a="inpok">OK</button>`,()=>$('#inp').focus());input.res=v=>{closeSheet();res(v)}})}
 
@@ -275,9 +275,20 @@ function drawChart(){
  $('#leg').innerHTML=BIG3.map((n,i)=>{const l=ser[i].at(-1);return`<span><b style="color:${cols[i]}">●</b> ${esc(n.replace(' (Barbell)',''))} ${l?Math.round(l.y)+' lb':'—'}</span>`}).join('');
 }
 
+/* ---- exercise history (tap an exercise name) ---- */
+function exHist(n,back){const bw=BW.test(n);const ws=H.filter(w=>w.ex.some(e=>e.n===n)).sort((a,b)=>b.start-a.start);
+ const body=ws.length?ws.slice(0,60).map(w=>{const sets=w.ex.filter(e=>e.n===n).flatMap(e=>e.sets);let k=0;
+  return`<div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:baseline"><b style="flex:1;font-size:17px">${esc(w.name)}</b></div>
+  <div class="mute" style="font-size:14px;margin:2px 0 8px">${new Date(w.start).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</div>
+  <div class="st" style="font-weight:600;font-size:14px"><span style="flex:1">Sets Performed</span><span>1RM</span></div>
+  ${sets.map(s=>{const lab=s.t==='N'?String(++k):s.t;const c=s.t==='W'?'color:var(--w)':s.t==='D'?'color:var(--d)':s.t==='F'?'color:var(--f)':'';const r1=!bw&&s.w&&s.r?Math.round(e1(s.w,s.r)):'';
+   return`<div class="st" style="font-size:16px"><span style="width:26px;${c};font-weight:600">${lab}</span><span style="flex:1;${c}">${esc(setTxt(s,bw))}</span><span class="mute">${r1}</span></div>`}).join('')}</div>`}).join('')
+  :'<p class="mute" style="text-align:center;margin:30px 0">まだ記録がありません</p>';
+ sheet(n,`<div class="mute" style="margin:-4px 0 12px">${esc(PART(n))}${ws.length?` · ${ws.length} 回`:''}</div>${body}`);
+ if(back)sheetBack=back}
 /* ---- template preview ---- */
 function tPreview(t){const l=lastOfT(t);
- sheet(t.name,`<p class="mute" style="font-size:19px;margin:4px 0 14px">Last Performed: ${l?esc(agoLabel(l)):'Never'}</p>${t.ex.map(e=>`<div style="padding:10px 0 10px ${e.ss?'12px;border-left:3px solid var(--ss)':'0'}"><div style="font-size:20px;font-weight:700">${cnt(e)} × ${esc(e.n)}</div><div class="mute" style="font-size:17px">${esc(PART(e.n))}</div></div>`).join('')}
+ sheet(t.name,`<p class="mute" style="font-size:19px;margin:4px 0 14px">Last Performed: ${l?esc(agoLabel(l)):'Never'}</p>${t.ex.map(e=>`<div data-a="exhist" data-n="${esc(e.n)}" data-back="${esc(t.id)}" style="cursor:pointer;padding:10px 0 10px ${e.ss?'12px;border-left:3px solid var(--ss)':'0'}"><div style="font-size:20px;font-weight:700">${cnt(e)} × ${esc(e.n)}</div><div class="mute" style="font-size:17px">${esc(PART(e.n))}</div></div>`).join('')}
  <button class="btn" style="margin-top:18px;min-height:52px;font-size:20px" data-a="tstart" data-id="${esc(t.id)}">Start Workout</button>`,null,`<button style="color:var(--blue);font-size:19px;width:48px" data-a="tedit" data-id="${esc(t.id)}">Edit</button>`)}
 const clone=o=>JSON.parse(JSON.stringify(o));
 async function startFrom(src,name,tid){
@@ -301,7 +312,7 @@ function renderEd(){
  ${A.mode==='edit'?`<button class="mrow" data-a="wtime">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></button><button class="mrow" data-a="wtime">${CLK2}<span>${fmtDur(((A.end||A.start)-A.start)/1000)}</span></button>`:live?`<div class="mrow">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="mrow">${CLK2}<span id="el">${fmtT((Date.now()-A.start)/1000)}</span></div>`:''}
  ${tpl?'':(A.note||A.shownote)?`<textarea rows="1" data-f="wnote" placeholder="Workout note" style="margin-top:8px">${esc(A.note||'')}</textarea>`:''}</div>`;
  A.ex.forEach((e,i)=>{const bw=BW.test(e.n),lab=labels(e.sets),pv=prevFor(e.n,e.sets);
-  html+=`<section class="ex ${e.ss?'ss':''}"><div class="exh"><h3 data-drag="ex" data-idx="${i}" data-label="${esc(e.n)}">${esc(e.n)}</h3><button class="sq" data-a="exmenu" data-i="${i}">•••</button></div>
+  html+=`<section class="ex ${e.ss?'ss':''}"><div class="exh"><h3 data-a="exhist" data-n="${esc(e.n)}" data-drag="ex" data-idx="${i}" data-label="${esc(e.n)}">${esc(e.n)}</h3><button class="sq" data-a="exmenu" data-i="${i}">•••</button></div>
   ${e.sticky?`<div class="sticky">${esc(e.sticky)}</div>`:''}${e.note?`<div class="note">${esc(e.note)}</div>`:''}
   <div class="row h"><span>Set</span><span style="text-align:center">Previous</span><span>${bw?'+lbs':'lbs'}</span><span>Reps</span><span style="text-align:center">✓</span></div>`;
   e.sets.forEach((s,j)=>{
@@ -472,6 +483,7 @@ document.addEventListener('click',async ev=>{
  case'shx':closeSheet();break;
  case'rpok':{document.activeElement&&document.activeElement.blur();restPick.res(restPick.get());break}
  case'inpok':input.res($('#inp').value.trim());break;
+ case'exhist':{const tid=b.dataset.back;exHist(b.dataset.n,tid?()=>tPreview(T.find(x=>x.id===tid)):null);break}
  case'tprev':tPreview(T.find(t=>t.id===id));break;
  case'tnew':case'faddt':{const fo=a==='faddt'?F[+b.dataset.f].name:(F[0]?.name||'My Templates');const n=await input('New Template','','名前(例 Power A)');if(!n)break;if(A&&A.mode==='live'){toast('ワークアウト中は作れません');break}
   const t={id:uid(),name:n,folder:fo,ex:[]};T.push(t);saveT();A={id:t.id,mode:'tpl',tid:t.id,name:n,start:Date.now(),ex:[]};openEd();break}
