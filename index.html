@@ -310,7 +310,7 @@ async function startFrom(src,name,tid){
 
 /* ---- editor (live workout / edit history / edit template) ---- */
 let edOpen=false;
-function openEd(){const was=edOpen;edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
+function openEd(noAnim){const was=edOpen;edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
 function closeEd(){edOpen=false;$('#ed').hidden=true;$('#tp').hidden=true;document.documentElement.classList.remove('edon');render()}
 /* iOS: keyboard can shift the page under the fixed editor; keep the page pinned */
 const pin=()=>{if(edOpen&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)};document.addEventListener('focusout',()=>setTimeout(pin,60));window.addEventListener('scroll',pin,{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(pin,60));
@@ -318,7 +318,7 @@ function labels(sets){let n=0;return sets.map(s=>s.t==='N'?String(++n):s.t)}
 function prevFor(name,sets){const p=lastWith(name,A.mode==='edit'?A.id:null);if(!p)return sets.map(()=>'');const cnt={};return sets.map(s=>{const k=cnt[s.t]=(cnt[s.t]||0)+1;let c=0;const m=p.sets.find(q=>q.t===s.t&&++c===k);return m?setTxt(m,BW.test(name))+(s.t!=='N'?` (${s.t})`:''):'—'})}
 function renderEd(){
  const live=A.mode==='live',tpl=A.mode==='tpl';
- const head=`<div class="top">${live?'<div class="grab"></div>':''}<button class="x" data-a="edmin">${live?'⌄':'✕'}</button><span class="t">${live?'':A.mode==='edit'?'Edit Workout':'Edit Template'}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
+ const head=`<div class="top">${live?'<div class="grab"></div>':''}${live?'':'<button class="x" data-a="edmin">✕</button>'}<span class="t">${live?'':A.mode==='edit'?'Edit Workout':'Edit Template'}</span><button class="btn ${live?'g':''}" style="width:auto;padding:8px 18px" data-a="edfinish">${live?'Finish':'Save'}</button></div>`;
  let html=`<div class="pad"><div class="nmrow"><input value="${esc(A.name)}" data-f="name" class="nm"><button class="sq" data-a="wmenu">•••</button></div>
  ${A.mode==='edit'?`<button class="mrow" data-a="wtime">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></button><button class="mrow" data-a="wtime">${CLK2}<span>${fmtDur(((A.end||A.start)-A.start)/1000)}</span></button>`:live?`<div class="mrow">${CAL}<span>${new Date(A.start).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="mrow">${CLK2}<span id="el">${fmtT((Date.now()-A.start)/1000)}</span></div>`:''}
  ${tpl?'':(A.note||A.shownote)?`<textarea rows="1" data-f="wnote" placeholder="Workout note" style="margin-top:8px">${esc(A.note||'')}</textarea>`:''}</div>`;
@@ -355,7 +355,7 @@ function tPanel(){const p=$('#tp');p.hidden=false;p.innerHTML=`<button class="bi
  <button class="s" style="grid-column:span 2;min-height:40px" data-a="tclose">閉じる</button>`;tick()}
 const SWI='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-8.2 5.3"/><path d="M12 7.5V12l3 2"/><path d="M4 3.5v4.5h4.5"/></svg>';
 function renderMini(){const m=$('#mini');if(A&&A.mode==='live'&&!edOpen){m.hidden=false;const tx=fmtT((Date.now()-A.start)/1000)+(timer?' · Rest '+fmtT(remain()):'');
- if(m.dataset.k!==A.id+A.name){m.dataset.k=A.id+A.name;m.innerHTML=`<div class="mgrab"></div><div class="mrow2"><button class="mtm" data-a="edopen">${SWI}</button><button class="mc" data-a="edopen"><b>${esc(A.name)}</b><span id="mtx"></span></button><button class="mfin" data-a="minifin">Finish</button></div>`}
+ if(m.dataset.k!==A.id+A.name){m.dataset.k=A.id+A.name;m.innerHTML=`<div class="mgrab" data-a="edopen"></div><div class="mrow2"><span style="width:79px"></span><button class="mc" data-a="edopen"><b>${esc(A.name)}</b><span id="mtx"></span></button><button class="mfin" data-a="minifin">Finish</button></div>`}
  $('#mtx').textContent=tx}else{m.hidden=true;m.dataset.k=''}}
 
 /* ---- finishing ---- */
@@ -434,11 +434,15 @@ function pick(title){return new Promise(res=>{const names=allNames();
   if(s0.dy>140||(v>.6&&s0.dy>40)){ed.style.transition='transform .22s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';if(edOpen)closeEd()},220)}
   else{ed.style.transition='transform .2s ease-out';ed.style.transform='';setTimeout(()=>ed.style.transition='',200)}};
  ed.addEventListener('touchend',end);ed.addEventListener('touchcancel',end)})();
-(()=>{const m=$('#mini');let y0=null,moved=false;
- m.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;moved=false},{passive:true});
- m.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;e.preventDefault();if(dy<0){moved=true;m.style.transform=`translateY(calc(-100% + ${dy}px))`}},{passive:false});
- const up=e=>{if(y0==null)return;const dy=(e.changedTouches[0]||{}).clientY-y0;y0=null;m.style.transform='';if(moved&&dy<-30){suppressMini=true;setTimeout(()=>suppressMini=false,400);openEd()}};
- m.addEventListener('touchend',up);m.addEventListener('touchcancel',()=>{y0=null;m.style.transform=''})})();
+(()=>{const m=$('#mini'),ed=$('#ed');let g=null;
+ m.addEventListener('touchstart',e=>{if(!A||A.mode!=='live')return;g={y0:e.touches[0].clientY,t:Date.now(),on:false,dy:0}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!g)return;const dy=e.touches[0].clientY-g.y0;e.preventDefault();
+  if(!g.on){if(dy>-6)return;g.on=true;suppressMini=true;ed.style.transition='none';ed.style.transform='translateY(100%)';openEd(true);g.top=ed.getBoundingClientRect().top||0;g.h=ed.offsetHeight}
+  g.dy=dy;const y=Math.max(0,g.y0+dy-g.top-20);ed.style.transform=`translateY(${y}px)`},{passive:false});
+ const end=()=>{if(!g)return;const s0=g;g=null;setTimeout(()=>suppressMini=false,400);if(!s0.on)return;const v=-s0.dy/Math.max(1,Date.now()-s0.t);
+  if(-s0.dy>80||v>.4){ed.style.transition='transform .22s ease-out';ed.style.transform='';setTimeout(()=>ed.style.transition='',230)}
+  else{ed.style.transition='transform .2s ease-in';ed.style.transform='translateY(100%)';setTimeout(()=>{ed.style.transition='';ed.style.transform='';closeEd()},200)}};
+ document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 /* ---- long-press reorder (card / exercise follows the finger, others make room) ---- */
 let drag=null,suppress=false;
 function dDown(el,x,y){dCancel();drag={el,g:el.dataset.drag,x0:x,y0:y,on:false};
