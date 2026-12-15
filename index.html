@@ -140,7 +140,7 @@ section.ghost{background:#2b323b;border-radius:12px;padding-top:12px;padding-bot
 <div id="sh" hidden><div id="shb"></div></div>
 <div id="toast" class="toast" hidden></div>
 
-<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15d';
+<script>window.__fb=new Promise(r=>window.__fbResolve=r);window.BUILD='2026-12-15e';
 /* get the newest version as soon as the app comes back to the front */
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();busy=false;if(v&&v!==window.BUILD){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)){setTimeout(chk,5000);return}let k={};try{k=JSON.parse(sessionStorage.getItem('tl.rl')||'{}')}catch(e){}if(k.v===v&&Date.now()-k.t<60000)return;try{sessionStorage.setItem('tl.rl',JSON.stringify({v,t:Date.now()}))}catch(e){}(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}}).catch(()=>{busy=false})};
 document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk);window.addEventListener('focus',chk);setTimeout(chk,1500)})();</script>
@@ -314,7 +314,7 @@ async function startFrom(src,name,tid){
 
 /* ---- editor (live workout / edit history / edit template) ---- */
 let edOpen=false;
-function openEd(noAnim){const was=edOpen;edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate){document.documentElement.classList.add('edpeek');dimTo(0);requestAnimationFrame(()=>dimTo(.45,260));setTimeout(()=>document.documentElement.classList.remove('edpeek'),280)}if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
+function openEd(noAnim){const was=edOpen;if(!noAnim){$('#ed').style.transition='';$('#ed').style.transform=''}edOpen=true;$('#ed').hidden=false;$('#ed').classList.toggle('live',!!(A&&A.mode==='live'));if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate){document.documentElement.classList.add('edpeek');dimTo(0);requestAnimationFrame(()=>dimTo(.45,260));setTimeout(()=>document.documentElement.classList.remove('edpeek'),280)}if(!was&&!noAnim&&A&&A.mode==='live'&&$('#ed').animate)$('#ed').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});document.documentElement.classList.add('edon');window.scrollTo(0,0);renderEd()}
 function closeEd(){edOpen=false;$('#ed').hidden=true;$('#tp').hidden=true;document.documentElement.classList.remove('edon');render()}
 /* iOS: keyboard can shift the page under the fixed editor; keep the page pinned */
 const pin=()=>{if(edOpen&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)};document.addEventListener('focusout',()=>setTimeout(pin,60));window.addEventListener('scroll',pin,{passive:true});window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(pin,60));
@@ -436,7 +436,7 @@ const dimTo=(o,ms)=>{const d=$('#dim');d.style.transition=ms?`opacity ${ms}ms`:'
   if(!st.on){if(Math.abs(dx)>Math.abs(dy)||dy<8||(!st.inTop&&ed.scrollTop>0)){if(Math.abs(dx)>8||dy<-8)st=null;return}st.on=true;ed.style.transition='none';document.documentElement.classList.add('edpeek');dimTo(.45)}
   e.preventDefault();st.dy=Math.max(0,dy);ed.style.transform=`translateY(${st.dy}px)`;dimTo(.45*Math.max(0,1-st.dy/ed.offsetHeight))},{passive:false});
  const end=()=>{if(!st)return;const s0=st;st=null;if(!s0.on)return;const v=s0.dy/Math.max(1,Date.now()-s0.t);
-  if(s0.dy>140||(v>.6&&s0.dy>40)){ed.style.transition='transform .22s ease-in';ed.style.transform='translateY(100%)';dimTo(0,220);setTimeout(()=>{if(edOpen)closeEd();ed.style.transition='';ed.style.transform='';document.documentElement.classList.remove('edpeek')},230)}
+  if(s0.dy>140||(v>.6&&s0.dy>40)){ed.style.transition='transform .22s ease-in';ed.style.transform='translateY(100%)';dimTo(0,220);setTimeout(()=>{ed.style.transition='';if(edOpen)closeEd();document.documentElement.classList.remove('edpeek')},230)}
   else{ed.style.transition='transform .2s ease-out';ed.style.transform='';dimTo(.45,200);setTimeout(()=>{ed.style.transition='';document.documentElement.classList.remove('edpeek')},210)}};
  ed.addEventListener('touchend',end);ed.addEventListener('touchcancel',end)})();
 (()=>{const m=$('#mini'),ed=$('#ed');let g=null;
@@ -446,7 +446,7 @@ const dimTo=(o,ms)=>{const d=$('#dim');d.style.transition=ms?`opacity ${ms}ms`:'
   g.dy=dy;const y=Math.max(0,g.y0+dy-g.top-20);ed.style.transform=`translateY(${y}px)`;dimTo(.45*Math.max(0,1-y/g.h))},{passive:false});
  const end=()=>{if(!g)return;const s0=g;g=null;setTimeout(()=>suppressMini=false,400);if(!s0.on)return;const v=-s0.dy/Math.max(1,Date.now()-s0.t);
   if(-s0.dy>80||v>.4){ed.style.transition='transform .22s ease-out';ed.style.transform='';dimTo(.45,220);setTimeout(()=>{ed.style.transition='';document.documentElement.classList.remove('edpeek')},230)}
-  else{ed.style.transition='transform .2s ease-in';ed.style.transform='translateY(100%)';dimTo(0,200);setTimeout(()=>{closeEd();ed.style.transition='';ed.style.transform='';document.documentElement.classList.remove('edpeek')},210)}};
+  else{ed.style.transition='transform .2s ease-in';ed.style.transform='translateY(100%)';dimTo(0,200);setTimeout(()=>{ed.style.transition='';closeEd();document.documentElement.classList.remove('edpeek')},210)}};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 /* ---- long-press reorder (card / exercise follows the finger, others make room) ---- */
 let drag=null,suppress=false;
